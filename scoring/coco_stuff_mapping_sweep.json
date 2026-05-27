@@ -1,0 +1,15 @@
+{
+  "run_dir": "outputs/radseg_coco_stuff",
+  "scores": [
+    {
+      "mapping_mode": "official_source_ids",
+      "miou": 0.1625537551592896,
+      "valid_classes": 148
+    },
+    {
+      "mapping_mode": "direct_train_ids",
+      "miou": 0.04509678172312864,
+      "valid_classes": 150
+    }
+  ]
+}
