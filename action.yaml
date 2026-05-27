@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a tiny RADSeg preprocessing sweep to match the released MMSeg image conditioner before rerunning COCO-Stuff."
+notes: "Run a tiny RADSeg text-embedding pooling probe to diagnose the remaining class-collapse failure."

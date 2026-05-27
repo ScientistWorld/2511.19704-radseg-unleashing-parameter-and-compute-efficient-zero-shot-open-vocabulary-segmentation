@@ -100,5 +100,10 @@
 - Keeping the milestone at `method_runs`; this remains too close to a trivial baseline and far below the paper's reference.
 - Patched the RADSeg runner to support the released MMSeg 0..255 normalization path and submitting a tiny preprocessing sweep to identify the correct image conditioner before rerunning the benchmark.
 
+### [2026-05-27 22:52] - method_runs
+- The preprocessing sweep completed: all tested normalization paths still produced near-zero tiny-slice mIoU and the same collapsed class distribution.
+- Added a SigLIP2 text-pooling diagnostic to test whether RADSeg is comparing dense image features against the correct text embedding extraction.
+- Submitting that probe before another benchmark run; the milestone remains `method_runs`.
+
 ## Stop Justification
 - Not stopped.
