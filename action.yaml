@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: method_runs
-notes: "CPU-only probe to dump RADIO checkpoint teacher/adaptor metadata and projection shapes before changing the SigLIP2 adaptor path."
+notes: "Rerun the standard 40-image COCO-Stuff RADSeg method/evaluation path with the checkpoint-matched SigLIP2-SO400M text backbone."

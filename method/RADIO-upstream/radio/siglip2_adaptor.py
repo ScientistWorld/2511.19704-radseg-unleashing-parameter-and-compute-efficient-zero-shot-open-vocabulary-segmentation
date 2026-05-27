@@ -8,6 +8,7 @@
 from argparse import Namespace
 import string
 from typing import List
+import os
 
 import torch
 from torch import nn
@@ -31,14 +32,19 @@ _VERSION_MAP = {
     'siglip2-so400m': 'google/siglip2-so400m-patch16-naflex',
 }
 
+_VERSION_ENV_MAP = {
+    'siglip2-g-384': 'SIGLIP2_G_MODEL_DIR',
+    'siglip2-so400m': 'SIGLIP2_SO400M_MODEL_DIR',
+}
+
 
 class SigLIP2Adaptor(GenericAdaptor):
     def __init__(self, main_config: Namespace, adaptor_config: dict_t, state: state_t):
         super().__init__(main_config, adaptor_config, state)
 
-        import os
         version = adaptor_config['model']
-        version = os.environ.get('SIGLIP2_MODEL_DIR', _VERSION_MAP[version])
+        env_key = _VERSION_ENV_MAP.get(version)
+        version = os.environ.get(env_key, os.environ.get('SIGLIP2_MODEL_DIR', _VERSION_MAP[version]))
 
         from transformers import AutoModel, AutoProcessor
         with rank_gate():

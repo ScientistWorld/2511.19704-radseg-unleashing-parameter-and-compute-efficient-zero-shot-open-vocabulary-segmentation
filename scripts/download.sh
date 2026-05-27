@@ -9,9 +9,9 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: ~3.2 GB (COCO 2017 val/annotations,
-# COCO-Stuff 164k annotations, RADIOv3-base checkpoint, SigLIP2 model).
-# Estimated disk usage after extraction: ~4 GB.
+# Estimated total download size: ~8.5 GB (COCO 2017 val/annotations,
+# COCO-Stuff 164k annotations, RADIOv3-base checkpoint, SigLIP2-SO400M model).
+# Estimated disk usage after extraction: ~9.5 GB.
 #
 # This script writes only to workspace-local paths so a fresh clone can
 # repopulate `data/downloads/` without relying on machine-local caches.
@@ -44,7 +44,11 @@ if [ ! -f data/downloads/torch/hub/checkpoints/c-radio_v3-b_half.pth.tar ]; then
     'https://huggingface.co/nvidia/C-RADIOv3-B/resolve/main/c-radio_v3-b_half.pth.tar?download=true'
 fi
 
-if [ ! -f data/downloads/siglip2-giant-opt-patch16-384/config.json ]; then
-  hf download google/siglip2-giant-opt-patch16-384 \
-    --local-dir data/downloads/siglip2-giant-opt-patch16-384
+mkdir -p data/downloads/siglip2-so400m-patch16-naflex
+if [ ! -f data/downloads/siglip2-so400m-patch16-naflex/model.safetensors ]; then
+  for f in .gitattributes README.md config.json model.safetensors preprocessor_config.json \
+    special_tokens_map.json tokenizer.json tokenizer.model tokenizer_config.json; do
+    curl -L --fail -C - -o "data/downloads/siglip2-so400m-patch16-naflex/${f}" \
+      "https://huggingface.co/google/siglip2-so400m-patch16-naflex/resolve/main/${f}?download=true"
+  done
 fi

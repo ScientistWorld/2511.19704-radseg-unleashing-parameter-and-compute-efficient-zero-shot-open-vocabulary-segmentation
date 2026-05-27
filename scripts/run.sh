@@ -13,5 +13,10 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radio_adaptor_metadata.py \
-  --output scoring/radio_adaptor_metadata.json
+export MAX_IMAGES=40
+export SHORTER_SIDE=448
+export PREPROCESS_MODE=mmseg_rgb
+export PROMPT_DENOISING_THRESH=0.0
+export AMP=0
+
+bash scripts/method.sh

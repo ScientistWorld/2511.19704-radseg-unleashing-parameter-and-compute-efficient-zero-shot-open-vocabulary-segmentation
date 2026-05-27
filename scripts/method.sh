@@ -12,7 +12,7 @@ cd /home/user
 
 export TORCH_HOME=/home/user/data/downloads/torch
 export RADIO_REPO=/home/user/method/RADIO-upstream
-export SIGLIP2_MODEL_DIR=/home/user/data/downloads/siglip2-giant-opt-patch16-384
+export SIGLIP2_SO400M_MODEL_DIR=/home/user/data/downloads/siglip2-so400m-patch16-naflex
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 

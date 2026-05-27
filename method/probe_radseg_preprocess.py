@@ -66,7 +66,7 @@ def main() -> None:
 
     os.environ.setdefault("TORCH_HOME", "/home/user/data/downloads/torch")
     os.environ.setdefault("RADIO_REPO", "/home/user/method/RADIO-upstream")
-    os.environ.setdefault("SIGLIP2_MODEL_DIR", "/home/user/data/downloads/siglip2-giant-opt-patch16-384")
+    os.environ.setdefault("SIGLIP2_SO400M_MODEL_DIR", "/home/user/data/downloads/siglip2-so400m-patch16-naflex")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
 

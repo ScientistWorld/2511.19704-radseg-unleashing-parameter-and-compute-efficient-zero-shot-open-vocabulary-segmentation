@@ -147,5 +147,10 @@
 - This rules out the final segmentation decode as the main cause of class collapse.
 - Added a CPU-only RADIO checkpoint metadata probe to inspect the teacher/adaptor names, types, and projection shapes expected by the downloaded C-RADIOv3 checkpoint.
 
+### [2026-05-27 23:48] - method_runs
+- The RADIO metadata probe completed and showed the C-RADIOv3-base checkpoint expects the `siglip2` teacher to use `siglip2-so400m`, not SigLIP2-giant.
+- Downloaded SigLIP2-SO400M locally and patched the offline model-loading path to use a variant-specific `SIGLIP2_SO400M_MODEL_DIR`.
+- Submitting a fresh COCO-Stuff RADSeg method/evaluation run with the checkpoint-matched SigLIP2 text backbone.
+
 ## Stop Justification
 - Not stopped.
