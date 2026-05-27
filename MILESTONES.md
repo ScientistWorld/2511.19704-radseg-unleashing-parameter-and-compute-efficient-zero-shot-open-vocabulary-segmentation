@@ -54,5 +54,10 @@
 - The run failed on a float16/float32 matrix multiplication mismatch between image features and cached text embeddings.
 - Patched the cosine helper to promote both operands to a common floating dtype before computing similarities.
 
+### [2026-05-27 21:53] - none
+- Ninth smoke job completed baseline, RADSeg inference, evaluation, and validation, but RADSeg scored only 0.08 mIoU versus 0.62 mIoU for the majority baseline.
+- Treated the result as a diagnostic rather than a milestone because the compatibility patch had routed dense features through the SigLIP patch-token projection instead of RADSeg's CLS-adaptor dense alignment.
+- Restored the released RADSeg CLS-adaptor dense projection path and resubmitting before claiming `method_runs`.
+
 ## Stop Justification
 - Not stopped.

@@ -368,7 +368,7 @@ class RADSegEncoder(ImageSemSegEncoder):
     B,C,H,W = features.shape
     features = features.permute(0, 2, 3, 1).reshape(B, -1, C)
     with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
-      out = self.lang_adaptor.feat_mlp(features)
+      out = self.lang_adaptor.head_mlp(features)
     return out.permute(0, 2, 1).reshape(B, -1, H, W)
 
   def _get_sam_spatial_features(self, features: torch.FloatTensor):
@@ -519,7 +519,7 @@ class RADSegEncoder(ImageSemSegEncoder):
     with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
       out = self.model(rgb_image).features
       if not self.return_radio_features:
-        out = self.lang_adaptor.feat_mlp(out)
+        out = self.lang_adaptor.head_mlp(out)
     return out.permute(0, 2, 1).reshape(B, -1, H_, W_)
 
   def _sliding_inference(self, img, stride=224, crop_size=336):

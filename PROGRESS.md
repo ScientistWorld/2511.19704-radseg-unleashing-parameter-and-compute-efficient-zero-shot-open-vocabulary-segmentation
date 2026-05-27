@@ -14,7 +14,7 @@ The evaluator successfully scored the simple majority baseline on the 12-image s
 
 - Majority-person baseline: 0.62 mIoU, 0 parameters, 0 vision models
 
-No RADSeg score is available yet. The next submitted job will retry RADSeg after fixing the dtype mismatch in cosine scoring.
+Job `9a159c5c-a94` produced the first end-to-end RADSeg artifact, but the score was only 0.08 mIoU. Inspection showed that dense RADIO features were routed through the SigLIP patch-token projection, matching the poor patch-alignment variant discussed in the paper rather than RADSeg's CLS-adaptor dense alignment. This run is useful as a smoke test but is not counted as a paper-method reproduction. The next job retries with dense features projected through the SigLIP CLS adaptor head.
 
 Reference paper numbers used for comparison are the closest reported COCO-Stuff mid-resolution 2D results:
 
@@ -24,8 +24,8 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 
 ## Remaining
 
-- Confirm the offline container can load RADIOv3 and SigLIP2 on the compute node.
-- Inspect the first RADSeg scores and fix any runtime, preprocessing, or output-format issues.
+- Confirm the corrected SigLIP CLS-adaptor dense alignment improves over the majority baseline on the COCO object smoke slice.
+- Inspect the corrected RADSeg scores and fix any runtime, preprocessing, or output-format issues.
 - If the smoke job works, scale the benchmark beyond the initial small image count and decide whether to add SAM refinement for RADSeg+.
 
 ## Issues
@@ -41,6 +41,7 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - Job `bff479c1-795` confirmed the prompt-cache fix and reached first-image inference. It then failed because dense RADIO patch features were projected with the language adaptor's summary head, yielding 1152-D image features against 1536-D SigLIP2 text embeddings. RADSeg's spatial language-alignment path now uses the adaptor's dense feature projection (`feat_mlp`) instead.
 - Job `23280370-bbc` showed that RADIO's dense SigLIP2 feature projection still produces 1152-D embeddings, while the Transformers SigLIP2 text model returns the checkpoint's final 1536-D projection. The local RADIO SigLIP2 adaptor now infers the RADIO adaptor target dimension and replaces the HF text head with identity when needed, recovering pre-projection 1152-D text embeddings for cosine comparison.
 - Job `88a7ef1d-6b0` reached cosine comparison with matching 1152-D image and text embeddings. It failed because text embeddings were float32 while image features were float16 under autocast. `compute_cos_sim` now promotes both operands to a common dtype before normalization and matrix multiplication.
+- Job `9a159c5c-a94` completed the full baseline, RADSeg inference, evaluation, and `validate.py --compare`. The RADSeg smoke score was 0.08 mIoU, below the 0.62 mIoU majority baseline. That exposed a methodological error in the previous compatibility patch: dense features were aligned with `feat_mlp`, which corresponds to the SigLIP patch-token route rather than the paper's RADSeg CLS-adaptor route. The local RADSeg copy now uses `head_mlp` for dense language alignment, while the earlier SigLIP2 text-head identity patch keeps text and image embeddings in the same 1152-D RADIO space.
 
 ## Deviations from Paper
 
