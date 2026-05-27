@@ -2,7 +2,12 @@
   "run_dir": "outputs/radseg_coco_stuff",
   "scores": [
     {
-      "mapping_mode": "official_source_ids",
+      "mapping_mode": "mmdet_train_ids",
+      "miou": 0.24708361801769646,
+      "valid_classes": 158
+    },
+    {
+      "mapping_mode": "nightrome_name_ids",
       "miou": 0.1625537551592896,
       "valid_classes": 148
     },
