@@ -1,0 +1,117 @@
+{
+  "max_images": 12,
+  "shorter_side": 448,
+  "modes": {
+    "mmseg_rgb": {
+      "miou": 0.0,
+      "top_predicted": [
+        {
+          "class": "sportsball",
+          "pixels": 754005
+        },
+        {
+          "class": "broccoli",
+          "pixels": 536397
+        },
+        {
+          "class": "toothbrush",
+          "pixels": 509148
+        },
+        {
+          "class": "fog",
+          "pixels": 419308
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 287863
+        },
+        {
+          "class": "bird",
+          "pixels": 176640
+        },
+        {
+          "class": "railroad",
+          "pixels": 96925
+        },
+        {
+          "class": "baseballglove",
+          "pixels": 72010
+        }
+      ]
+    },
+    "mmseg_bgr": {
+      "miou": 0.0010829894841721088,
+      "top_predicted": [
+        {
+          "class": "toothbrush",
+          "pixels": 539382
+        },
+        {
+          "class": "fog",
+          "pixels": 492304
+        },
+        {
+          "class": "sportsball",
+          "pixels": 487507
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 425977
+        },
+        {
+          "class": "broccoli",
+          "pixels": 374136
+        },
+        {
+          "class": "leaves",
+          "pixels": 217311
+        },
+        {
+          "class": "bird",
+          "pixels": 157298
+        },
+        {
+          "class": "moss",
+          "pixels": 150937
+        }
+      ]
+    },
+    "radio_external": {
+      "miou": 0.0,
+      "top_predicted": [
+        {
+          "class": "sportsball",
+          "pixels": 754005
+        },
+        {
+          "class": "broccoli",
+          "pixels": 536397
+        },
+        {
+          "class": "toothbrush",
+          "pixels": 509147
+        },
+        {
+          "class": "fog",
+          "pixels": 419309
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 287863
+        },
+        {
+          "class": "bird",
+          "pixels": 176639
+        },
+        {
+          "class": "railroad",
+          "pixels": 96925
+        },
+        {
+          "class": "baseballglove",
+          "pixels": 72011
+        }
+      ]
+    }
+  }
+}
