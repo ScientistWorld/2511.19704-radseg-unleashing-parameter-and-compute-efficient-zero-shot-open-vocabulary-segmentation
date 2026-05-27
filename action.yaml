@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: method_runs
-notes: "Run 40-image COCO-Stuff mid-resolution diagnostic with prompt denoising disabled."
+notes: "Run 80-image COCO-Stuff mid-resolution evaluation with prompt denoising disabled and write prediction diagnostics for the low-mIoU failure mode."

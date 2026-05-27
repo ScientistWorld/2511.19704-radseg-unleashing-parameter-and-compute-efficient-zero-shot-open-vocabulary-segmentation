@@ -78,5 +78,10 @@
 - The 40-image mid-resolution run with prompt denoising completed but scored 0.00 mIoU.
 - Keeping the milestone at `method_runs` and resubmitting mid-resolution with prompt denoising disabled as a targeted diagnostic.
 
+### [2026-05-27 22:23] - method_runs
+- The 40-image mid-resolution diagnostic with prompt denoising disabled completed end-to-end and recovered a nonzero score, but only to 0.076 mIoU on the paper's percent scale; the constant-person baseline remained at 0.00 mIoU.
+- This is still too close to a trivial baseline and far below the paper's 30.76 mIoU reference, so the milestone remains `method_runs`.
+- Added a larger 80-image run and diagnostic output to inspect prediction/ground-truth class distributions before making another core-claim attempt.
+
 ## Stop Justification
 - Not stopped.

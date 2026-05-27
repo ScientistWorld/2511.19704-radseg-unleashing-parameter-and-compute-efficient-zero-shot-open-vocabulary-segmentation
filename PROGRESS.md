@@ -23,9 +23,17 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - RADSeg: 30.76 mIoU, 105M parameters, 1 vision model
 - RADSeg+: 32.45 mIoU, 125M parameters, 1 vision model
 
+Job `4ff3fc00-b80` completed the corrected COCO-Stuff mid-resolution diagnostic with prompt denoising disabled:
+
+- RADSeg: 0.076 mIoU, 105M parameters, 1 vision model
+- Constant-person baseline: 0.00 mIoU, 0 parameters, 0 vision models
+
+This does not reach `core_claim`: although the implemented RADSeg method is nonzero while preserving the paper's single-vision-model constraint, the result is still too close to the trivial baseline and far below the paper's reported 30.76 mIoU. The next job expands the sample count and writes class-distribution diagnostics to expose the failure mode.
+
 ## Remaining
 
-- Run RADSeg on a larger COCO-Stuff validation slice with paper-default mid-resolution and prompt denoising.
+- Run RADSeg on a larger COCO-Stuff validation slice with mid-resolution and prompt denoising disabled, since denoising collapsed on the small reproduction slice.
+- Use the new diagnostics to identify whether the remaining failure is label mapping, prediction collapse, or feature/text alignment.
 - If the corrected COCO-Stuff score supports the core claim, scale the benchmark further and decide whether to add SAM refinement for RADSeg+.
 
 ## Issues
@@ -47,6 +55,7 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - Local validation now confirms the COCO-Stuff code compiles, and the official source labels map onto all 171 RADSeg evaluation labels while leaving source-only/void labels ignored.
 - Job `0aa36676-a9a` completed the first 12-image COCO-Stuff RADSeg smoke test. RADSeg scored 0.39 mIoU versus 0.00 mIoU for the constant-person baseline, but this is not enough for `core_claim`. The next run switches to the paper's COCO-Stuff mid-resolution setting and restores prompt denoising.
 - Job `146f1975-0fd` completed a 40-image mid-resolution run with the paper's prompt-denoising threshold, but the score collapsed to 0.00 mIoU. This indicates prompt denoising is over-pruning the small reproduction slice, so the next run keeps mid-resolution and disables prompt denoising to isolate the effect.
+- Job `4ff3fc00-b80` completed the same 40-image mid-resolution setting with prompt denoising disabled. RADSeg recovered only to 0.076 mIoU versus 0.00 mIoU for the constant-person baseline, so this remains `method_runs` rather than `core_claim`.
 
 ## Deviations from Paper
 
