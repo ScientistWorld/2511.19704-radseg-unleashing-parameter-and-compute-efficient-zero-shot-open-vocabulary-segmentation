@@ -83,5 +83,9 @@
 - This is still too close to a trivial baseline and far below the paper's 30.76 mIoU reference, so the milestone remains `method_runs`.
 - Added a larger 80-image run and diagnostic output to inspect prediction/ground-truth class distributions before making another core-claim attempt.
 
+### [2026-05-27 22:24] - method_runs
+- The 80-image mid-resolution run completed with prompt denoising disabled and scored 0.163 mIoU, still below a defensible core-claim threshold.
+- Diagnostics showed suspicious ground-truth class dominance, so the next job is a CPU-only label-mapping sweep over the existing prediction artifacts.
+
 ## Stop Justification
 - Not stopped.

@@ -56,6 +56,7 @@ This does not reach `core_claim`: although the implemented RADSeg method is nonz
 - Job `0aa36676-a9a` completed the first 12-image COCO-Stuff RADSeg smoke test. RADSeg scored 0.39 mIoU versus 0.00 mIoU for the constant-person baseline, but this is not enough for `core_claim`. The next run switches to the paper's COCO-Stuff mid-resolution setting and restores prompt denoising.
 - Job `146f1975-0fd` completed a 40-image mid-resolution run with the paper's prompt-denoising threshold, but the score collapsed to 0.00 mIoU. This indicates prompt denoising is over-pruning the small reproduction slice, so the next run keeps mid-resolution and disables prompt denoising to isolate the effect.
 - Job `4ff3fc00-b80` completed the same 40-image mid-resolution setting with prompt denoising disabled. RADSeg recovered only to 0.076 mIoU versus 0.00 mIoU for the constant-person baseline, so this remains `method_runs` rather than `core_claim`.
+- Job `1faac699-cbe` completed an 80-image mid-resolution run with prompt denoising disabled. RADSeg scored 0.163 mIoU and diagnostics showed implausible dominant ground-truth classes relative to the image slice, so the next CPU-only job compares the current official source-id mapping against a direct train-id interpretation before changing method code.
 
 ## Deviations from Paper
 

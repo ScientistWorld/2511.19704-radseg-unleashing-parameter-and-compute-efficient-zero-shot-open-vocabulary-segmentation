@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 1
-test: false
+gpus: 0
+test: true
 milestone: method_runs
-notes: "Run 80-image COCO-Stuff mid-resolution evaluation with prompt denoising disabled and write prediction diagnostics for the low-mIoU failure mode."
+notes: "Run a CPU-only COCO-Stuff label-mapping sweep on the existing 80-image RADSeg artifacts."
