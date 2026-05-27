@@ -17,4 +17,6 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+MAX_IMAGES="${MAX_IMAGES:-40}"
+python baseline/run_majority_coco.py --max-images "$MAX_IMAGES"
+bash scripts/evaluate.sh outputs/majority_coco_objects

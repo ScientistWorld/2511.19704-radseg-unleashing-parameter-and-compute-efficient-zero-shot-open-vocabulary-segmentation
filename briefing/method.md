@@ -1,15 +1,15 @@
-# Paper's Method
+# Method
 
-How the paper approaches the problem, i.e. the paper's core contributions.
+## Paper Approach
 
-## Key Contribution
+RADSeg is a training-free open-vocabulary segmentation method built on RADIOv3, an agglomerative vision foundation model. The method applies RADIO's SigLIP2 language adaptor to dense patch tokens so each image patch can be compared directly with text embeddings for the requested classes.
 
-<!-- What is the paper's main contribution? -->
+RADSeg then refines dense class similarity maps with two self-correlation stages. Self-Correlating Recursive Attention recursively propagates local class evidence through patch-to-patch correlations. Self-Correlating Global Aggregation uses global self-correlation to suppress noisy local activations and aggregate consistent regions. The paper's RADSeg+ variant adds SAM-based mask refinement on top of the same core prediction pipeline.
 
-## Approach
+## Claims
 
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
+The central claim is that a single agglomerative backbone with dense language alignment can outperform prior training-free open-vocabulary segmentation systems while using fewer parameters and fewer separate vision models. The paper reports this mainly on 2D semantic segmentation benchmarks and also shows 3D scene segmentation results.
 
-## Main Claims
+## Reproduction Scope
 
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
+This workspace uses the released RADSeg and RADIO code paths and patches them only for offline/local loading on the compute nodes. The initial benchmark runs RADSeg with RADIOv3-base and the SigLIP2 adaptor on a COCO 2017 object-mask slice. SAM refinement is not included in the first run, so the implemented method corresponds to RADSeg rather than RADSeg+.

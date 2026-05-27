@@ -16,4 +16,27 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.4.0 torchvision==0.19.0 --index-url https://download.pytorch.org/whl/cu121
+
+uv pip install --system \
+  timm==1.0.19 \
+  segment-anything \
+  opencv-python-headless \
+  pillow \
+  numpy \
+  matplotlib \
+  ftfy \
+  regex \
+  pyyaml \
+  tqdm \
+  huggingface-hub \
+  transformers \
+  open-clip-torch \
+  scipy \
+  scikit-image \
+  addict \
+  yapf \
+  typing_extensions \
+  einops \
+  pycocotools

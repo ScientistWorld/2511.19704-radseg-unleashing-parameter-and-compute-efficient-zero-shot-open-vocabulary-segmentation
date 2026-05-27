@@ -18,7 +18,5 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+MAX_IMAGES="${MAX_IMAGES:-40}" bash scripts/baseline.sh
+MAX_IMAGES="${MAX_IMAGES:-40}" bash scripts/method.sh

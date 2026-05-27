@@ -10,5 +10,17 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+export TORCH_HOME=/home/user/data/downloads/torch
+export RADIO_REPO=/home/user/method/RADIO-upstream
+export SIGLIP2_MODEL_DIR=/home/user/data/downloads/siglip2-giant-opt-patch16-384
+export TRANSFORMERS_OFFLINE=1
+export HF_HUB_OFFLINE=1
+
+MAX_IMAGES="${MAX_IMAGES:-40}"
+python method/run_radseg_coco.py --max-images "$MAX_IMAGES"
+
+if [ -d outputs/majority_coco_objects ]; then
+  bash scripts/evaluate.sh outputs/majority_coco_objects outputs/radseg_coco_objects
+else
+  bash scripts/evaluate.sh outputs/radseg_coco_objects
+fi

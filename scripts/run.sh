@@ -13,8 +13,6 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
-
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+export MAX_IMAGES="${MAX_IMAGES:-12}"
+bash scripts/reproduce.sh
+python validate.py --compare

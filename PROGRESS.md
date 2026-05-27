@@ -2,36 +2,35 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis is complete enough to implement the core RADSeg pipeline.
+- The released RADSeg and RADIO code are vendored under `method/` with local-loading patches for compute nodes without internet.
+- Data utilities build COCO object semantic masks from COCO 2017 instance annotations without importing from `method/`.
+- A simple majority-class baseline and a method-agnostic evaluator are implemented.
+- Container and setup scripts install the Python dependencies needed by RADSeg, RADIO, COCO mask decoding, and evaluation.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No reproduced scores are available yet. The first submitted job will run the majority baseline, RADSeg on a small COCO-object OVSS slice, and `scripts/evaluate.sh`.
+
+Reference paper numbers used for comparison are the closest reported COCO-Stuff mid-resolution 2D results:
+
+- Trident-base: 28.24 mIoU, 264M parameters, 3 vision models
+- RADSeg: 30.76 mIoU, 105M parameters, 1 vision model
+- RADSeg+: 32.45 mIoU, 125M parameters, 1 vision model
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Confirm the offline container can load RADIOv3 and SigLIP2 on the compute node.
+- Inspect the first RADSeg scores and fix any runtime, preprocessing, or output-format issues.
+- If the smoke job works, scale the benchmark beyond the initial small image count and decide whether to add SAM refinement for RADSeg+.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The original paper uses semantic segmentation datasets such as COCO-Stuff; this workspace starts with COCO 2017 object masks because those assets are available and portable here.
+- The first run may expose model-name or adaptor-name mismatches between the RADSeg release and the current RADIO repository. The local code is patched for offline loading but still follows the released RADSeg computation.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- **Dataset**: The paper's closest reference result is COCO-Stuff semantic segmentation. This reproduction initially uses COCO 2017 object instance annotations converted to foreground semantic masks because COCO assets are available in the shared cache and can be redistributed through `scripts/download.sh`.
+- **Scale**: The first submitted run uses a small fixed subset for smoke testing. The method and evaluator support larger image counts through `MAX_IMAGES`.
+- **Variant**: The first method run implements RADSeg without SAM refinement. RADSeg+ remains a planned extension.

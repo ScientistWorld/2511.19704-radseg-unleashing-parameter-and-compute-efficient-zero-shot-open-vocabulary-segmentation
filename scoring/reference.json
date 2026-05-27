@@ -1,0 +1,19 @@
+{
+  "experiments": {
+    "coco_objects_ovss": {
+      "description": "Accessible COCO 2017 object-mask open-vocabulary segmentation slice. Paper reference metrics are from the closest reported COCO-Stuff mid-resolution 2D benchmark; reproduced scores are expected to differ because COCO object masks replace COCO-Stuff semantic labels.",
+      "weight": 1.0,
+      "primary_metric": "miou",
+      "metrics": {
+        "miou": {"higher_is_better": true, "coefficient": 1.0},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.2},
+        "vision_models": {"higher_is_better": false, "coefficient": -0.2}
+      },
+      "results": {
+        "trident_base": {"type": "baseline", "miou": 28.24, "param_count_M": 264.0, "vision_models": 3},
+        "radseg": {"type": "proposed", "miou": 30.76, "param_count_M": 105.0, "vision_models": 1},
+        "radseg_plus": {"type": "proposed", "miou": 32.45, "param_count_M": 125.0, "vision_models": 1}
+      }
+    }
+  }
+}

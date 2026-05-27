@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a zero-shot vision system produce accurate pixel-level semantic masks for arbitrary text categories without task-specific segmentation training?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Open-vocabulary segmentation is useful when a deployed robot, mapping system, or image analysis tool must recognize categories that were not fixed at training time. A good solution should work from natural language class names and remain practical enough to run on ordinary accelerators.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should obtain strong mean intersection-over-union on held-out semantic segmentation images, compare favorably to training-free open-vocabulary baselines, and preserve efficiency constraints such as low model count and parameter count.

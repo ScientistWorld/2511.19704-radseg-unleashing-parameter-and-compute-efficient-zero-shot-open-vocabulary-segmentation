@@ -26,5 +26,8 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+if [ "$#" -eq 0 ]; then
+  set -- outputs/majority_coco_objects outputs/radseg_coco_objects
+fi
+
+python eval/evaluate_coco_objects.py --run-dirs "$@" --output scoring/scores.json

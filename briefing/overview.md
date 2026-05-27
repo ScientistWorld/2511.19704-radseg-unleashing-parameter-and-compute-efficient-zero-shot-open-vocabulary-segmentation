@@ -1,14 +1,7 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+RADSeg proposes a training-free approach to open-vocabulary semantic segmentation. It uses RADIOv3 dense features aligned through a SigLIP2 language adaptor, then refines text-to-patch similarities with self-correlation modules to produce pixel-level masks for arbitrary class names.
 
-## Short Summary
+The paper reports that RADSeg improves mid-resolution COCO-Stuff mIoU from Trident-base's 28.24 to 30.76 while using one 105M-parameter vision model rather than a 264M-parameter multi-model system. RADSeg+ adds SAM refinement and reports 32.45 mIoU on the same setting.
 
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+This reproduction packages an offline RADSeg pipeline, a simple majority-class baseline, and a method-agnostic evaluator on an accessible COCO 2017 object-mask open-vocabulary segmentation slice.
