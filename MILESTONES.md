@@ -19,5 +19,10 @@
 - Updated run scripts to invoke `python3` explicitly and added `python-is-python3` to the container OS packages.
 - Resubmitting the same 12-image smoke test; no method milestone is claimed yet.
 
+### [2026-05-27 21:22] - none
+- Second smoke job reached the baseline script and failed while writing `manifest.json` because `argparse` settings contained `Path` objects.
+- Patched both baseline and RADSeg manifest writers to serialize `Path` settings as strings.
+- Resubmitting the same smoke test; RADSeg has still not executed, so the milestone remains `none`.
+
 ## Stop Justification
 - Not stopped.

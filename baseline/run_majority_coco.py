@@ -13,6 +13,10 @@ sys.path.insert(0, "/home/user")
 from data.coco_object_semseg import load_instances, select_samples
 
 
+def jsonable_settings(args: argparse.Namespace) -> dict:
+    return {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--coco-root", type=Path, default=Path("data/downloads/coco"))
@@ -30,7 +34,7 @@ def main() -> None:
         "experiment": "coco_objects_ovss",
         "coco_root": str(args.coco_root),
         "samples": [],
-        "settings": vars(args),
+        "settings": jsonable_settings(args),
     }
     for sample in samples:
         pred = np.full((sample.height, sample.width), args.class_index, dtype=np.uint8)
@@ -51,4 +55,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

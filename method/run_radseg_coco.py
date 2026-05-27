@@ -22,6 +22,10 @@ from data.coco_object_semseg import annotations_by_image, category_maps, load_in
 from radseg.radseg import RADSegEncoder
 
 
+def jsonable_settings(args: argparse.Namespace) -> dict:
+    return {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
+
+
 def resize_shorter_side(img: torch.Tensor, shorter_side: int) -> torch.Tensor:
     _, _, h, w = img.shape
     scale = shorter_side / min(h, w)
@@ -83,7 +87,7 @@ def main() -> None:
         "coco_root": str(args.coco_root),
         "labels": labels,
         "samples": [],
-        "settings": vars(args),
+        "settings": jsonable_settings(args),
     }
     with torch.inference_mode():
         for sample in tqdm(samples, desc="RADSeg COCO-object inference"):
@@ -113,4 +117,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
