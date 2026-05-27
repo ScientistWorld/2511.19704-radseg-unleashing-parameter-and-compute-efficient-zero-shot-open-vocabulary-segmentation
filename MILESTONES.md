@@ -40,5 +40,10 @@
 - RADSeg failed with GPU OOM during label embedding before image inference, caused by retaining text-model autograd graphs for cached label embeddings.
 - Patched the RADSeg text-encoding path to use `torch.inference_mode()` and detach cached prompt embeddings before resubmission.
 
+### [2026-05-27 21:44] - none
+- Sixth smoke job reached first-image RADSeg inference, so model loading and prompt caching are now functional.
+- The run failed when comparing image and text embeddings because dense patch features were passed through the RADIO summary projection instead of the dense feature projection.
+- Patched spatial language alignment to use the RADIO SigLIP2 adaptor's `feat_mlp`, preserving the paper's dense language-aligned feature computation.
+
 ## Stop Justification
 - Not stopped.
