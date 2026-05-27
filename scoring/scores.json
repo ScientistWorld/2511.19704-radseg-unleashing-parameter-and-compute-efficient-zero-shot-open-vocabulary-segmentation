@@ -1,0 +1,13 @@
+{
+  "experiments": {
+    "coco_objects_ovss": {
+      "results": {
+        "radseg": {
+          "miou": 0.0797029828812433,
+          "param_count_M": 105.0,
+          "vision_models": 1
+        }
+      }
+    }
+  }
+}
