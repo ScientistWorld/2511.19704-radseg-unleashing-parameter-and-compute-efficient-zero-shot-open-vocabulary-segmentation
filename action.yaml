@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run 40-image COCO-Stuff RADSeg test with paper mid-resolution and prompt denoising."
+notes: "Run 40-image COCO-Stuff mid-resolution diagnostic with prompt denoising disabled."

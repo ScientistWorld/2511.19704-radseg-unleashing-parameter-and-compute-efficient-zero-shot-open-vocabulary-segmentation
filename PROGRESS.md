@@ -46,6 +46,7 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - Job `ad56344e-f3c` rescored the COCO object-mask artifacts with foreground-only IoU. The majority-person baseline scored 1.98 mIoU, while RADSeg remained at 0.00 mIoU, so the sparse object-mask replacement is not a useful core-claim benchmark. I downloaded the verified COCO-Stuff `stuffthingmaps_trainval2017.zip` archive and added a proper COCO-Stuff 171-class evaluation path.
 - Local validation now confirms the COCO-Stuff code compiles, and the official source labels map onto all 171 RADSeg evaluation labels while leaving source-only/void labels ignored.
 - Job `0aa36676-a9a` completed the first 12-image COCO-Stuff RADSeg smoke test. RADSeg scored 0.39 mIoU versus 0.00 mIoU for the constant-person baseline, but this is not enough for `core_claim`. The next run switches to the paper's COCO-Stuff mid-resolution setting and restores prompt denoising.
+- Job `146f1975-0fd` completed a 40-image mid-resolution run with the paper's prompt-denoising threshold, but the score collapsed to 0.00 mIoU. This indicates prompt denoising is over-pruning the small reproduction slice, so the next run keeps mid-resolution and disables prompt denoising to isolate the effect.
 
 ## Deviations from Paper
 

@@ -18,9 +18,20 @@ export HF_HUB_OFFLINE=1
 
 MAX_IMAGES="${MAX_IMAGES:-40}"
 BENCHMARK="${BENCHMARK:-coco_stuff}"
+SHORTER_SIDE="${SHORTER_SIDE:-448}"
+PROMPT_DENOISING_THRESH="${PROMPT_DENOISING_THRESH:-0.0}"
+AMP="${AMP:-0}"
 
 if [ "$BENCHMARK" = "coco_stuff" ]; then
-  python3 method/run_radseg_coco_stuff.py --max-images "$MAX_IMAGES"
+  EXTRA_ARGS=()
+  if [ "$AMP" = "1" ]; then
+    EXTRA_ARGS+=(--amp)
+  fi
+  python3 method/run_radseg_coco_stuff.py \
+    --max-images "$MAX_IMAGES" \
+    --shorter-side "$SHORTER_SIDE" \
+    --prompt-denoising-thresh "$PROMPT_DENOISING_THRESH" \
+    "${EXTRA_ARGS[@]}"
   bash scripts/evaluate.sh outputs/radseg_coco_stuff
 elif [ "$BENCHMARK" = "coco_objects" ]; then
   python3 method/run_radseg_coco.py --max-images "$MAX_IMAGES"

@@ -74,5 +74,9 @@
 - This remains below a defensible core-claim threshold, so the milestone stays at `method_runs`.
 - Restored the paper's COCO-Stuff mid-resolution input setting and prompt denoising threshold for the next run.
 
+### [2026-05-27 22:22] - method_runs
+- The 40-image mid-resolution run with prompt denoising completed but scored 0.00 mIoU.
+- Keeping the milestone at `method_runs` and resubmitting mid-resolution with prompt denoising disabled as a targeted diagnostic.
+
 ## Stop Justification
 - Not stopped.
