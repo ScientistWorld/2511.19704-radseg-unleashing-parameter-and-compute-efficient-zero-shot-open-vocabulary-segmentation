@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 1
+gpus: 0
 test: true
 milestone: method_runs
-notes: "Run a small RADSeg compatibility probe comparing RADIO/SigLIP dense projection paths."
+notes: "Rescore existing COCO-Stuff RADSeg artifacts with the corrected OpenMMLab train-id mapping."

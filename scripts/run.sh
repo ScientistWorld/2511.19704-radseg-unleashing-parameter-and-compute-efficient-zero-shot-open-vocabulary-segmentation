@@ -13,7 +13,12 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_compat.py \
-  --max-images "${MAX_IMAGES:-8}" \
-  --shorter-side "${SHORTER_SIDE:-448}" \
-  --output scoring/radseg_compat_probe.json
+python3 eval/coco_stuff_mapping_sweep.py \
+  --run-dir outputs/radseg_coco_stuff \
+  --output scoring/coco_stuff_mapping_sweep.json
+
+bash scripts/evaluate.sh outputs/radseg_coco_stuff
+
+python3 eval/diagnose_coco_stuff.py \
+  --run-dir outputs/radseg_coco_stuff \
+  --output scoring/coco_stuff_diagnostics.json

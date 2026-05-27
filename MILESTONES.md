@@ -91,5 +91,9 @@
 - The CPU-only label-mapping sweep completed and showed the current official source-id mapping is better than direct train-id interpretation.
 - Keeping the milestone at `method_runs`; the next GPU job probes RADIO/SigLIP dense projection compatibility on a tiny COCO-Stuff slice.
 
+### [2026-05-27 22:35] - method_runs
+- The dense adaptor compatibility probe completed. The RADSeg head-projection path remained the best tested method path, while feature projection matched the paper's failed patch-token behavior.
+- The probe revealed that COCO-Stuff labels were decoded with the wrong source-id convention; patched the data loader to use the OpenMMLab COCO-Stuff164k train-id mapping and submitting a CPU rescore of the existing artifacts.
+
 ## Stop Justification
 - Not stopped.

@@ -11,7 +11,13 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, "/home/user")
-from data.coco_stuff_semseg import IGNORE_LABEL, CocoStuffSample, semantic_mask, source_to_train_id
+from data.coco_stuff_semseg import (
+    IGNORE_LABEL,
+    CocoStuffSample,
+    semantic_mask,
+    source_to_train_id,
+    source_to_train_id_by_name,
+)
 
 
 def direct_train_id_mask(stuff_root: Path, sample: CocoStuffSample, num_labels: int) -> np.ndarray:
@@ -27,7 +33,8 @@ def score(run_dir: Path, mapping_mode: str) -> dict:
         manifest = json.load(f)
     labels = manifest["labels"]
     stuff_root = Path(manifest["stuff_root"])
-    official_mapping = source_to_train_id(labels)
+    train_id_mapping = source_to_train_id(labels)
+    name_mapping = source_to_train_id_by_name(labels)
     intersections = np.zeros(len(labels), dtype=np.float64)
     unions = np.zeros(len(labels), dtype=np.float64)
 
@@ -40,8 +47,10 @@ def score(run_dir: Path, mapping_mode: str) -> dict:
             height=item["height"],
             width=item["width"],
         )
-        if mapping_mode == "official_source_ids":
-            gt = semantic_mask(stuff_root, sample, official_mapping)
+        if mapping_mode == "mmdet_train_ids":
+            gt = semantic_mask(stuff_root, sample, train_id_mapping)
+        elif mapping_mode == "nightrome_name_ids":
+            gt = semantic_mask(stuff_root, sample, name_mapping)
         elif mapping_mode == "direct_train_ids":
             gt = direct_train_id_mask(stuff_root, sample, len(labels))
         else:
@@ -74,7 +83,8 @@ def main() -> None:
     result = {
         "run_dir": str(args.run_dir),
         "scores": [
-            score(args.run_dir, "official_source_ids"),
+            score(args.run_dir, "mmdet_train_ids"),
+            score(args.run_dir, "nightrome_name_ids"),
             score(args.run_dir, "direct_train_ids"),
         ],
     }
