@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry the 12-image RADSeg smoke test after pinning transformers==4.49.0 and routing the diagnostic baseline score outside final scores.json."
+notes: "Retry the 12-image RADSeg smoke test after moving SigLIP2 loading to transformers==4.52.4."

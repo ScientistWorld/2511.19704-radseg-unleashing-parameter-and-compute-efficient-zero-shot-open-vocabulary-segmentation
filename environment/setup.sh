@@ -30,8 +30,8 @@ uv pip install --system \
   regex \
   pyyaml \
   tqdm \
-  huggingface-hub \
-  transformers==4.49.0 \
+  "huggingface-hub>=0.30.0,<1.0" \
+  transformers==4.52.4 \
   sentencepiece \
   protobuf \
   open-clip-torch \

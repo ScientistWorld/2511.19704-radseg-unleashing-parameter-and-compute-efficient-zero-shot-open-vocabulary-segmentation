@@ -70,6 +70,7 @@ trajectory/
 .empty_*/
 outputs/
 logs/
+scoring/baseline_scores.json
 .venv/
 venv/
 env/

@@ -14,7 +14,7 @@ The evaluator successfully scored the simple majority baseline on the 12-image s
 
 - Majority-person baseline: 0.62 mIoU, 0 parameters, 0 vision models
 
-No RADSeg score is available yet. The next submitted job will retry RADSeg initialization with a pinned Transformers version.
+No RADSeg score is available yet. The next submitted job will retry RADSeg initialization with a Transformers release that supports the downloaded SigLIP2 projection head shape.
 
 Reference paper numbers used for comparison are the closest reported COCO-Stuff mid-resolution 2D results:
 
@@ -34,8 +34,9 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - The first run may expose model-name or adaptor-name mismatches between the RADSeg release and the current RADIO repository. The local code is patched for offline loading but still follows the released RADSeg computation.
 - Job `6799bbf0-e79` failed with exit code 127 before any method computation: `scripts/baseline.sh` called `python`, but the container only had `python3`. Scripts now call `python3`, and the container installs `python-is-python3` for robustness.
 - Job `f91c6c74-24d` reached `baseline/run_majority_coco.py` but failed when dumping `manifest.json` because `settings` included `Path` objects. Baseline and RADSeg manifest settings are now converted to JSON-safe values.
-- Job `7dca943e-0be` completed the majority baseline and then failed during RADSeg model construction. The cause was dependency drift: unpinned `transformers` installed 5.9.0, which imports PyTorch APIs absent from `torch==2.4.0`. `environment/setup.sh` now pins `transformers==4.49.0`, the version family recorded in the SigLIP2 config.
+- Job `7dca943e-0be` completed the majority baseline and then failed during RADSeg model construction. The cause was dependency drift: unpinned `transformers` installed 5.9.0, which imports PyTorch APIs absent from `torch==2.4.0`. `environment/setup.sh` now pins Transformers to the 4.x line.
 - The majority baseline is now written to `scoring/baseline_scores.json` during smoke tests. The final `scoring/scores.json` is reserved for paper-reference methods, because `validate.py` requires method keys in `scores.json` to appear in `reference.json`.
+- Job `7254cfee-1df` got further: Transformers loaded the SigLIP2 checkpoint shards, then failed because `transformers==4.49.0` instantiated the SigLIP text projection head as 1152-dimensional while the downloaded SigLIP2 giant checkpoint stores a 1536-dimensional projection. `environment/setup.sh` now uses `transformers==4.52.4` and constrains `huggingface-hub` below 1.0 so the job can load the checkpoint without falling onto the incompatible 5.x dependency stack.
 
 ## Deviations from Paper
 

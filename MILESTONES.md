@@ -30,5 +30,10 @@
 - Pinned `transformers==4.49.0`, matching the downloaded SigLIP2 model config, and added tokenizer support packages.
 - Routed the diagnostic majority baseline score to `scoring/baseline_scores.json` so `scoring/scores.json` can remain compatible with paper-reference method keys.
 
+### [2026-05-27 21:33] - none
+- Fourth smoke job completed the majority baseline again and loaded the SigLIP2 checkpoint shards before failing on the SigLIP text projection head shape.
+- Updated the container setup to use `transformers==4.52.4`, a newer 4.x release expected to honor the checkpoint's 1536-dimensional text projection while avoiding the incompatible 5.x PyTorch API requirements.
+- Ignored the generated diagnostic baseline score file; the final evaluated RADSeg scores will still be written to `scoring/scores.json`.
+
 ## Stop Justification
 - Not stopped.
