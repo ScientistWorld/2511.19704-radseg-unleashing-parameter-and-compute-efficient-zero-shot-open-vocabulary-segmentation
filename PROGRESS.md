@@ -57,6 +57,7 @@ This does not reach `core_claim`: although the implemented RADSeg method is nonz
 - Job `146f1975-0fd` completed a 40-image mid-resolution run with the paper's prompt-denoising threshold, but the score collapsed to 0.00 mIoU. This indicates prompt denoising is over-pruning the small reproduction slice, so the next run keeps mid-resolution and disables prompt denoising to isolate the effect.
 - Job `4ff3fc00-b80` completed the same 40-image mid-resolution setting with prompt denoising disabled. RADSeg recovered only to 0.076 mIoU versus 0.00 mIoU for the constant-person baseline, so this remains `method_runs` rather than `core_claim`.
 - Job `1faac699-cbe` completed an 80-image mid-resolution run with prompt denoising disabled. RADSeg scored 0.163 mIoU and diagnostics showed implausible dominant ground-truth classes relative to the image slice, so the next CPU-only job compares the current official source-id mapping against a direct train-id interpretation before changing method code.
+- Job `2b060dc5-7af` completed the label-mapping sweep. The official COCO-Stuff source-id mapping scored 0.163 mIoU, while a direct train-id interpretation scored 0.045 mIoU, so label mapping is not the main cause of the low RADSeg score. The next GPU test probes RADIO/SigLIP dense adaptor compatibility by scoring the real RADSeg pipeline under head-projection and feature-projection variants on a tiny slice.
 
 ## Deviations from Paper
 

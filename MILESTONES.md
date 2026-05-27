@@ -87,5 +87,9 @@
 - The 80-image mid-resolution run completed with prompt denoising disabled and scored 0.163 mIoU, still below a defensible core-claim threshold.
 - Diagnostics showed suspicious ground-truth class dominance, so the next job is a CPU-only label-mapping sweep over the existing prediction artifacts.
 
+### [2026-05-27 22:28] - method_runs
+- The CPU-only label-mapping sweep completed and showed the current official source-id mapping is better than direct train-id interpretation.
+- Keeping the milestone at `method_runs`; the next GPU job probes RADIO/SigLIP dense projection compatibility on a tiny COCO-Stuff slice.
+
 ## Stop Justification
 - Not stopped.

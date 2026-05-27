@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a CPU-only COCO-Stuff label-mapping sweep on the existing 80-image RADSeg artifacts."
+notes: "Run a small RADSeg compatibility probe comparing RADIO/SigLIP dense projection paths."
