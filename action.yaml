@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: none
-notes: ""
+notes: "Smoke test the RADSeg reproduction on 12 COCO-object validation images: run majority baseline, RADSeg, evaluation, and validation."
