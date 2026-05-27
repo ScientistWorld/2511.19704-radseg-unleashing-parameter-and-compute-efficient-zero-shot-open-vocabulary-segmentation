@@ -17,7 +17,7 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 
 MAX_IMAGES="${MAX_IMAGES:-40}"
-python method/run_radseg_coco.py --max-images "$MAX_IMAGES"
+python3 method/run_radseg_coco.py --max-images "$MAX_IMAGES"
 
 if [ -d outputs/majority_coco_objects ]; then
   bash scripts/evaluate.sh outputs/majority_coco_objects outputs/radseg_coco_objects

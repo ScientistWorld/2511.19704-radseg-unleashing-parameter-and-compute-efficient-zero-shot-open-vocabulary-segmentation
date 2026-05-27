@@ -30,4 +30,4 @@ if [ "$#" -eq 0 ]; then
   set -- outputs/majority_coco_objects outputs/radseg_coco_objects
 fi
 
-python eval/evaluate_coco_objects.py --run-dirs "$@" --output scoring/scores.json
+python3 eval/evaluate_coco_objects.py --run-dirs "$@" --output scoring/scores.json

@@ -15,4 +15,4 @@ cd /home/user
 
 export MAX_IMAGES="${MAX_IMAGES:-12}"
 bash scripts/reproduce.sh
-python validate.py --compare
+python3 validate.py --compare

@@ -28,6 +28,7 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 
 - The original paper uses semantic segmentation datasets such as COCO-Stuff; this workspace starts with COCO 2017 object masks because those assets are available and portable here.
 - The first run may expose model-name or adaptor-name mismatches between the RADSeg release and the current RADIO repository. The local code is patched for offline loading but still follows the released RADSeg computation.
+- Job `6799bbf0-e79` failed with exit code 127 before any method computation: `scripts/baseline.sh` called `python`, but the container only had `python3`. Scripts now call `python3`, and the container installs `python-is-python3` for robustness.
 
 ## Deviations from Paper
 
