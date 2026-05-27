@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a summary-level RADIO/SigLIP retrieval probe to distinguish text-adaptor failure from dense spatial-alignment failure."
+notes: "Retry the summary-level RADIO/SigLIP retrieval probe after splitting RADIO's concatenated summary into adaptor-sized token slices."

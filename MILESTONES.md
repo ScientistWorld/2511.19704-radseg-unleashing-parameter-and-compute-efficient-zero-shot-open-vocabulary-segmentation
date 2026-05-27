@@ -125,5 +125,10 @@
 - This localizes the remaining failure below RADSeg's aggregation modules, likely in the RADIO/SigLIP adaptor bridge or dense spatial alignment.
 - Added a summary-level zero-shot retrieval probe to compare whole-image RADIO SigLIP summary retrieval against mean-pooled dense retrieval.
 
+### [2026-05-27 23:21] - method_runs
+- The first summary-retrieval probe failed before scoring because RADIO returned a concatenated 2304-D summary while the SigLIP adaptor head expects 768-D summary tokens.
+- Patched the probe to split the summary into 768-D token slices, score each slice and their mean, and keep the dense mean comparison.
+- Resubmitting the diagnostic; no reproduction milestone changes.
+
 ## Stop Justification
 - Not stopped.

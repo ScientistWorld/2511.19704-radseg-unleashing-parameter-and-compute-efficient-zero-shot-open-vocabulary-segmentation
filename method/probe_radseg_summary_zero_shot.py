@@ -52,6 +52,44 @@ def rank_of_best_present(logits: torch.Tensor, present: set[int]) -> int | None:
     return min(rank_by_class[cls_idx] for cls_idx in present)
 
 
+def first_linear_in_features(module: torch.nn.Module) -> int:
+    for child in module.modules():
+        if isinstance(child, torch.nn.Linear):
+            return int(child.in_features)
+    raise ValueError(f"Unable to infer input dimension for {module.__class__.__name__}")
+
+
+def projected_summary_logits(
+    raw_summary: torch.Tensor,
+    head_mlp: torch.nn.Module,
+    text_embeds: torch.Tensor,
+) -> dict[str, torch.Tensor]:
+    head_input_dim = first_linear_in_features(head_mlp)
+    summary = raw_summary.float()
+    variants: dict[str, torch.Tensor] = {}
+    if summary.shape[-1] == head_input_dim:
+        variants["summary"] = summary
+    elif summary.shape[-1] % head_input_dim == 0:
+        chunks = summary.reshape(summary.shape[0], -1, head_input_dim)
+        for idx in range(chunks.shape[1]):
+            variants[f"summary_token_{idx}"] = chunks[:, idx]
+        variants["summary_token_mean"] = chunks.mean(dim=1)
+    else:
+        raise ValueError(
+            f"Summary dimension {summary.shape[-1]} is incompatible with adaptor input {head_input_dim}"
+        )
+
+    logits_by_name = {}
+    for name, variant in variants.items():
+        projected = F.normalize(head_mlp(variant).float(), dim=-1)
+        logits_by_name[name] = (projected @ text_embeds.T).squeeze(0)
+    return logits_by_name
+
+
+def empty_stats(top_k: int) -> dict:
+    return {"hits": {1: 0, 5: 0, top_k: 0}, "ranks": []}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--coco-root", type=Path, default=Path("data/downloads/coco"))
@@ -92,10 +130,7 @@ def main() -> None:
     text_embeds = F.normalize(model.text_embeds.float(), dim=-1)
 
     records = []
-    summary_hits = {1: 0, 5: 0, args.top_k: 0}
-    dense_hits = {1: 0, 5: 0, args.top_k: 0}
-    summary_ranks: list[int] = []
-    dense_ranks: list[int] = []
+    variant_stats: dict[str, dict] = {}
 
     for sample, mask in tqdm(list(zip(samples, masks)), desc="summary probe"):
         present = present_classes(mask)
@@ -107,46 +142,48 @@ def main() -> None:
 
         with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=model.amp):
             radio_out = model.model(x)
-            summary = model.lang_adaptor.head_mlp(radio_out.summary)
-            summary = F.normalize(summary.float(), dim=-1)
-            summary_logits = (summary @ text_embeds.T).squeeze(0)
+            logits_by_variant = projected_summary_logits(radio_out.summary, model.lang_adaptor.head_mlp, text_embeds)
 
             feat_map = model._single_inference(x)
             dense = model.align_spatial_features_with_language(feat_map, onehot=False)
             dense = dense.flatten(2).mean(dim=-1)
             dense = F.normalize(dense.float(), dim=-1)
-            dense_logits = (dense @ text_embeds.T).squeeze(0)
+            logits_by_variant["dense_mean"] = (dense @ text_embeds.T).squeeze(0)
 
-        for k in summary_hits:
-            summary_hits[k] += int(hit_at_k(summary_logits, present, k))
-            dense_hits[k] += int(hit_at_k(dense_logits, present, k))
-        summary_rank = rank_of_best_present(summary_logits, present)
-        dense_rank = rank_of_best_present(dense_logits, present)
-        if summary_rank is not None:
-            summary_ranks.append(summary_rank)
-        if dense_rank is not None:
-            dense_ranks.append(dense_rank)
+        variant_record = {}
+        for name, logits in logits_by_variant.items():
+            stats = variant_stats.setdefault(name, empty_stats(args.top_k))
+            for k in stats["hits"]:
+                stats["hits"][k] += int(hit_at_k(logits, present, k))
+            best_rank = rank_of_best_present(logits, present)
+            if best_rank is not None:
+                stats["ranks"].append(best_rank)
+            variant_record[name] = {
+                "top": top_labels(logits, labels, args.top_k),
+                "best_present_rank": best_rank,
+            }
         records.append(
             {
                 "image_id": sample.image_id,
                 "present_labels": present_names[:20],
-                "summary_top": top_labels(summary_logits, labels, args.top_k),
-                "dense_mean_top": top_labels(dense_logits, labels, args.top_k),
-                "summary_best_present_rank": summary_rank,
-                "dense_best_present_rank": dense_rank,
+                "variants": variant_record,
             }
         )
 
     denom = max(len(samples), 1)
+    variant_results = {}
+    for name, stats in sorted(variant_stats.items()):
+        ranks = stats["ranks"]
+        variant_results[name] = {
+            "hit_rate": {f"hit@{k}": stats["hits"][k] / denom for k in sorted(stats["hits"])},
+            "median_best_present_rank": float(np.median(ranks)) if ranks else None,
+        }
     results = {
         "max_images": len(samples),
         "shorter_side": args.shorter_side,
         "preprocess_mode": args.preprocess_mode,
         "top_k": args.top_k,
-        "summary_hit_rate": {f"hit@{k}": summary_hits[k] / denom for k in sorted(summary_hits)},
-        "dense_mean_hit_rate": {f"hit@{k}": dense_hits[k] / denom for k in sorted(dense_hits)},
-        "summary_median_best_present_rank": float(np.median(summary_ranks)) if summary_ranks else None,
-        "dense_median_best_present_rank": float(np.median(dense_ranks)) if dense_ranks else None,
+        "variants": variant_results,
         "records": records,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
