@@ -24,5 +24,11 @@
 - Patched both baseline and RADSeg manifest writers to serialize `Path` settings as strings.
 - Resubmitting the same smoke test; RADSeg has still not executed, so the milestone remains `none`.
 
+### [2026-05-27 21:26] - none
+- Third smoke job completed the majority baseline and wrote a valid baseline score of 0.62 mIoU.
+- RADSeg initialization failed because the unpinned `transformers` dependency installed version 5.9.0, which expects a newer PyTorch distributed API than `torch==2.4.0` provides.
+- Pinned `transformers==4.49.0`, matching the downloaded SigLIP2 model config, and added tokenizer support packages.
+- Routed the diagnostic majority baseline score to `scoring/baseline_scores.json` so `scoring/scores.json` can remain compatible with paper-reference method keys.
+
 ## Stop Justification
 - Not stopped.

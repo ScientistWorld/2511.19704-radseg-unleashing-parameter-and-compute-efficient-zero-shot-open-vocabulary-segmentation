@@ -19,4 +19,4 @@ cd /home/user
 
 MAX_IMAGES="${MAX_IMAGES:-40}"
 python3 baseline/run_majority_coco.py --max-images "$MAX_IMAGES"
-bash scripts/evaluate.sh outputs/majority_coco_objects
+SCORES_OUTPUT=scoring/baseline_scores.json bash scripts/evaluate.sh outputs/majority_coco_objects

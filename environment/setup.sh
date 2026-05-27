@@ -31,7 +31,9 @@ uv pip install --system \
   pyyaml \
   tqdm \
   huggingface-hub \
-  transformers \
+  transformers==4.49.0 \
+  sentencepiece \
+  protobuf \
   open-clip-torch \
   scipy \
   scikit-image \

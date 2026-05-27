@@ -26,8 +26,10 @@ cd /home/user
 
 mkdir -p scoring
 
+SCORES_OUTPUT="${SCORES_OUTPUT:-scoring/scores.json}"
+
 if [ "$#" -eq 0 ]; then
-  set -- outputs/majority_coco_objects outputs/radseg_coco_objects
+  set -- outputs/radseg_coco_objects
 fi
 
-python3 eval/evaluate_coco_objects.py --run-dirs "$@" --output scoring/scores.json
+python3 eval/evaluate_coco_objects.py --run-dirs "$@" --output "$SCORES_OUTPUT"
