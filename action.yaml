@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a tiny RADSeg text-embedding pooling probe to diagnose the remaining class-collapse failure."
+notes: "Retry the RADSeg text-pooling probe with tokenizer-mask fallback and incremental diagnostic output."

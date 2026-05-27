@@ -46,6 +46,17 @@ def top_classes(preds: list[np.ndarray], labels: list[str], k: int = 8) -> list[
     return [{"class": labels[int(i)], "pixels": int(counts[int(i)])} for i in order if counts[int(i)] > 0]
 
 
+def token_attention_mask(model: RADSegEncoder, text) -> torch.Tensor:
+    if "attention_mask" in text:
+        return text["attention_mask"]
+    input_ids = text["input_ids"]
+    tokenizer = getattr(getattr(model.lang_adaptor.tokenizer, "_proc", None), "tokenizer", None)
+    pad_token_id = getattr(tokenizer, "pad_token_id", None)
+    if pad_token_id is None:
+        pad_token_id = 0
+    return (input_ids != pad_token_id).to(dtype=torch.long, device=input_ids.device)
+
+
 def encode_prompt_batch(model: RADSegEncoder, prompts: list[str], pooling: str) -> torch.Tensor:
     text = model.lang_adaptor.tokenizer(prompts).to(model.device)
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=model.amp):
@@ -54,12 +65,12 @@ def encode_prompt_batch(model: RADSegEncoder, prompts: list[str], pooling: str) 
             feats = output.pooler_output
         elif pooling == "last_nonpad":
             hidden = output.last_hidden_state
-            mask = text["attention_mask"]
+            mask = token_attention_mask(model, text)
             idx = mask.sum(dim=1).clamp_min(1) - 1
             feats = hidden[torch.arange(hidden.shape[0], device=hidden.device), idx]
         elif pooling == "mean_nonpad":
             hidden = output.last_hidden_state
-            mask = text["attention_mask"].to(hidden.dtype).unsqueeze(-1)
+            mask = token_attention_mask(model, text).to(hidden.dtype).unsqueeze(-1)
             feats = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
         else:
             raise ValueError(f"Unknown pooling mode: {pooling}")
@@ -131,6 +142,12 @@ def main() -> None:
 
     original_text_embeds = model.text_embeds
     results = {"max_images": len(samples), "shorter_side": args.shorter_side, "variants": {}}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+
+    def write_results() -> None:
+        with args.output.open("w") as f:
+            json.dump(results, f, indent=2)
+
     variants = [
         ("templates_pooler", "templates", "pooler", original_text_embeds),
         ("direct_pooler", "direct", "pooler", None),
@@ -139,26 +156,29 @@ def main() -> None:
         ("templates_mean_nonpad", "templates", "mean_nonpad", None),
     ]
     for name, prompt_mode, pooling, cached in variants:
-        model.text_embeds = cached if cached is not None else encode_text_embeddings(model, labels, prompt_mode, pooling)
-        preds: list[np.ndarray] = []
-        for sample, x in tqdm(list(zip(samples, images)), desc=f"text {name}"):
-            with torch.inference_mode():
-                _, pred = model.encode_image_to_feat_map(
-                    x,
-                    orig_img_size=(sample.height, sample.width),
-                    return_preds=True,
-                    ignore_label=False,
-                )
-            preds.append(pred.squeeze(0).squeeze(0).cpu().numpy().astype(np.uint8))
-        results["variants"][name] = {
-            "miou": compute_miou(preds, gts, len(labels)),
-            "top_predicted": top_classes(preds, labels),
-        }
+        try:
+            model.text_embeds = cached if cached is not None else encode_text_embeddings(model, labels, prompt_mode, pooling)
+            preds: list[np.ndarray] = []
+            for sample, x in tqdm(list(zip(samples, images)), desc=f"text {name}"):
+                with torch.inference_mode():
+                    _, pred = model.encode_image_to_feat_map(
+                        x,
+                        orig_img_size=(sample.height, sample.width),
+                        return_preds=True,
+                        ignore_label=False,
+                    )
+                preds.append(pred.squeeze(0).squeeze(0).cpu().numpy().astype(np.uint8))
+            results["variants"][name] = {
+                "miou": compute_miou(preds, gts, len(labels)),
+                "top_predicted": top_classes(preds, labels),
+            }
+        except Exception as exc:  # Keep successful variants available for diagnosis.
+            results["variants"][name] = {"error": repr(exc)}
+            write_results()
+            raise
+        write_results()
         torch.cuda.empty_cache()
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w") as f:
-        json.dump(results, f, indent=2)
     print(json.dumps(results, indent=2))
 
 

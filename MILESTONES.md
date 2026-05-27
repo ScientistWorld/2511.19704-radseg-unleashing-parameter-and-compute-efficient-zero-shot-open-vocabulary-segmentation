@@ -105,5 +105,10 @@
 - Added a SigLIP2 text-pooling diagnostic to test whether RADSeg is comparing dense image features against the correct text embedding extraction.
 - Submitting that probe before another benchmark run; the milestone remains `method_runs`.
 
+### [2026-05-27 22:58] - method_runs
+- The text-pooling probe completed two variants, then failed because the SigLIP2 tokenizer did not return `attention_mask` for last-token and mean-token pooling.
+- Patched the probe to derive an attention mask from padded `input_ids` when necessary and to flush partial results after every variant.
+- Resubmitting the diagnostic without changing the milestone.
+
 ## Stop Justification
 - Not stopped.
