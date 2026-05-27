@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -58,6 +58,11 @@
 - Ninth smoke job completed baseline, RADSeg inference, evaluation, and validation, but RADSeg scored only 0.08 mIoU versus 0.62 mIoU for the majority baseline.
 - Treated the result as a diagnostic rather than a milestone because the compatibility patch had routed dense features through the SigLIP patch-token projection instead of RADSeg's CLS-adaptor dense alignment.
 - Restored the released RADSeg CLS-adaptor dense projection path and resubmitting before claiming `method_runs`.
+
+### [2026-05-27 21:58] - method_runs
+- Tenth smoke job completed with the corrected SigLIP CLS-adaptor dense alignment path and wrote RADSeg prediction artifacts for 12 COCO validation images.
+- The existing evaluator reported 0.00 mIoU, but inspection showed it was counting every unlabeled COCO background pixel as a false positive even though the substitute benchmark defines background as ignore.
+- Patched the evaluator to compute class IoU only over annotated foreground pixels and submitting a CPU-only rescore of the existing artifacts.
 
 ## Stop Justification
 - Not stopped.

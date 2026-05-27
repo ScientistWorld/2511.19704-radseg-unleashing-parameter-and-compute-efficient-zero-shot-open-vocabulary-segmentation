@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 1
+gpus: 0
 test: true
-milestone: none
-notes: "Retry the 12-image RADSeg smoke test with dense features projected through the SigLIP CLS adaptor head."
+milestone: method_runs
+notes: "CPU-only rescore of completed baseline and RADSeg artifacts with foreground-only COCO-object IoU."

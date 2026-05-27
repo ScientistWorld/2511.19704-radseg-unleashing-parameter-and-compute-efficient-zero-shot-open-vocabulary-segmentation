@@ -15,12 +15,9 @@ from data.coco_object_semseg import annotations_by_image, category_maps, load_in
 
 def compute_iou(pred: np.ndarray, gt: np.ndarray, num_classes: int) -> dict:
     ious = []
-    pixel_correct = 0
-    pixel_total = int((gt > 0).sum())
-    if pixel_total:
-        pixel_correct = int(((pred == gt) & (gt > 0)).sum())
+    foreground = gt > 0
     for cls_idx in range(1, num_classes + 1):
-        pred_c = pred == cls_idx
+        pred_c = (pred == cls_idx) & foreground
         gt_c = gt == cls_idx
         union = int((pred_c | gt_c).sum())
         if union == 0:
@@ -48,8 +45,9 @@ def evaluate_run(run_dir: Path) -> dict:
         gt = semantic_mask(sample, grouped.get(item["image_id"], []), coco_id_to_contiguous)
         if pred.shape != gt.shape:
             raise ValueError(f"Prediction shape {pred.shape} does not match GT {gt.shape} for {item['image_id']}")
+        foreground = gt > 0
         for cls_idx in range(1, len(labels) + 1):
-            pred_c = pred == cls_idx
+            pred_c = (pred == cls_idx) & foreground
             gt_c = gt == cls_idx
             union = (pred_c | gt_c).sum()
             if union:

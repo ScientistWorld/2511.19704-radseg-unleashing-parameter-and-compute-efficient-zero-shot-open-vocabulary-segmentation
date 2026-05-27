@@ -13,6 +13,11 @@ set -e
 
 cd /home/user
 
-export MAX_IMAGES="${MAX_IMAGES:-12}"
-bash scripts/reproduce.sh
+if [ ! -d outputs/majority_coco_objects ] || [ ! -d outputs/radseg_coco_objects ]; then
+  echo "Expected completed baseline and RADSeg outputs for CPU re-evaluation." >&2
+  exit 1
+fi
+
+SCORES_OUTPUT=scoring/baseline_scores.json bash scripts/evaluate.sh outputs/majority_coco_objects
+bash scripts/evaluate.sh outputs/radseg_coco_objects
 python3 validate.py --compare
