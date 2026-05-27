@@ -1,0 +1,39 @@
+{
+  "dimensions": {
+    "text_hidden_dim": 1152,
+    "projection_out_dim": 1536,
+    "image_hidden_dim": 1152
+  },
+  "variants": {
+    "hidden_1152": {
+      "miou": 0.0015458464233783506,
+      "top_predicted_classes": {
+        "toothbrush": 436060,
+        "broccoli": 420507,
+        "sportsball": 353024,
+        "floor-tile": 210202,
+        "bird": 177903,
+        "fog": 114965,
+        "railroad": 90539,
+        "branch": 72077,
+        "moss": 60266,
+        "banana": 52872
+      }
+    },
+    "projected_1536": {
+      "miou": 0.2578055557047091,
+      "top_predicted_classes": {
+        "dirt": 332250,
+        "floor-tile": 318932,
+        "fog": 275886,
+        "bird": 181853,
+        "metal": 177521,
+        "toothbrush": 143709,
+        "railroad": 111186,
+        "airplane": 104123,
+        "river": 88465,
+        "moss": 76377
+      }
+    }
+  }
+}
