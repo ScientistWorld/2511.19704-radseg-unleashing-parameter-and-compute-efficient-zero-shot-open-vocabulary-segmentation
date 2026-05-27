@@ -267,10 +267,11 @@ class RADSegEncoder(ImageSemSegEncoder):
       return super().encode_labels(labels)
     prompts_per_label = self.insert_labels_into_templates(labels)
     all_text_features = list()
-    for i in range(len(labels)):
-      text_features = self.encode_prompts(prompts_per_label[i], onehot=False)
-      text_features = text_features.mean(dim=0, keepdim=True)
-      all_text_features.append(text_features)
+    with torch.inference_mode():
+      for i in range(len(labels)):
+        text_features = self.encode_prompts(prompts_per_label[i], onehot=False)
+        text_features = text_features.mean(dim=0, keepdim=True)
+        all_text_features.append(text_features.detach())
 
     all_text_features = torch.cat(all_text_features, dim=0)
     return all_text_features
@@ -279,11 +280,11 @@ class RADSegEncoder(ImageSemSegEncoder):
   def encode_prompts(self, prompts: List[str], onehot: bool = True) -> torch.FloatTensor:
     if self.predict and onehot:
       return super().encode_labels(prompts)
-    with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
+    with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
       text = self.lang_adaptor.tokenizer(prompts).to(self.device)
       text_features = self.lang_adaptor.encode_text(text)
       text_features /= text_features.norm(dim=-1, keepdim=True)
-    return text_features
+    return text_features.detach()
 
   @override
   def encode_image_to_feat_map(

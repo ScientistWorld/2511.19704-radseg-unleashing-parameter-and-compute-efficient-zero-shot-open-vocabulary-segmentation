@@ -35,5 +35,10 @@
 - Updated the container setup to use `transformers==4.52.4`, a newer 4.x release expected to honor the checkpoint's 1536-dimensional text projection while avoiding the incompatible 5.x PyTorch API requirements.
 - Ignored the generated diagnostic baseline score file; the final evaluated RADSeg scores will still be written to `scoring/scores.json`.
 
+### [2026-05-27 21:40] - none
+- Fifth smoke job confirmed SigLIP2 now loads and RADSeg reaches prompt-template embedding.
+- RADSeg failed with GPU OOM during label embedding before image inference, caused by retaining text-model autograd graphs for cached label embeddings.
+- Patched the RADSeg text-encoding path to use `torch.inference_mode()` and detach cached prompt embeddings before resubmission.
+
 ## Stop Justification
 - Not stopped.
