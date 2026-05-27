@@ -13,10 +13,9 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_alias_prompts.py \
-  --max-images 12 \
+python3 method/probe_radseg_components.py \
+  --max-images 8 \
   --shorter-side 448 \
   --prompt-denoising-thresh 0.0 \
   --preprocess-mode radio_external \
-  --aggregation max \
-  --output scoring/radseg_alias_prompt_probe.json
+  --output scoring/radseg_component_probe.json

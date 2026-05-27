@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a RADSeg prompt-alias probe to test whether compact COCO-Stuff class names cause the class-collapse failure."
+notes: "Run a RADSeg component ablation to isolate whether base dense alignment, SCRA, or SCGA causes the remaining class collapse."

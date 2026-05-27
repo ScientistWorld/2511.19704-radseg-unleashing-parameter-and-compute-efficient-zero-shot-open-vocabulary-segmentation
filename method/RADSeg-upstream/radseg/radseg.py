@@ -81,7 +81,8 @@ class SelfCorrelatingRecursiveAttn(nn.Module):
     device,
     dim: int,
     qk_norm: bool = False,
-    scra_scaling: int = 10
+    scra_scaling: int = 10,
+    enable_scra: bool = True,
   ) -> None:
     super().__init__()
     num_heads = orig_attn.num_heads
@@ -99,6 +100,7 @@ class SelfCorrelatingRecursiveAttn(nn.Module):
     self.proj_drop = orig_attn.proj_drop
     self.device = device
     self.scra_scaling = scra_scaling
+    self.enable_scra = enable_scra
 
   def forward(self, x: torch.Tensor, *args, **kwargs) -> torch.Tensor:
     B, N, C = x.shape
@@ -126,6 +128,9 @@ class SelfCorrelatingRecursiveAttn(nn.Module):
       -1, bsz, embed_dim)
     attn_output = self.proj(attn_output)
     attn_output = self.proj_drop(attn_output)
+
+    if not self.enable_scra:
+      return attn_output
 
     # Self Correlating Recursive Attention 
     attn_output = attn_output.view(-1, bsz * num_heads, head_dim).transpose(0, 1)
@@ -159,6 +164,8 @@ class RADSegEncoder(ImageSemSegEncoder):
                prompt_denoising_thresh: float = 0.5,
                scra_scaling: float = 10.0,
                scga_scaling: float = 10.0,
+               enable_scra: bool = True,
+               enable_scga: bool = True,
                slide_crop: int = 336,
                slide_stride: int = 224,
                # Sam refinement args
@@ -201,7 +208,8 @@ class RADSegEncoder(ImageSemSegEncoder):
       last_block.attn,
       dim=self.model.model.embed_dim,
       device=self.device,
-      scra_scaling=scra_scaling)
+      scra_scaling=scra_scaling,
+      enable_scra=enable_scra)
 
     if self.compile:
       self.model.compile(fullgraph=True, options={"triton.cudagraphs":True})
@@ -235,6 +243,7 @@ class RADSegEncoder(ImageSemSegEncoder):
     self.slide_stride = slide_stride
     self.slide_crop = slide_crop
     self.scga_scaling = scga_scaling
+    self.enable_scga = enable_scga
 
     # Sam refinement args
     self.sam_refinement = sam_refinement
@@ -430,6 +439,8 @@ class RADSegEncoder(ImageSemSegEncoder):
     return image, new_h, new_w
 
   def _self_correlating_global_aggregation(self,feat_map):
+    if not self.enable_scga:
+      return feat_map
 
     b,tokens,h,w = feat_map.shape
     feat_map = feat_map.flatten(2,3).transpose(1,2)

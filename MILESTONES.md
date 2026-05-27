@@ -115,5 +115,10 @@
 - Added a prompt-alias diagnostic that preserves RADSeg's image path while testing whether compact COCO-Stuff class names are the failing interface to the text encoder.
 - Submitting the alias prompt probe; the milestone remains `method_runs`.
 
+### [2026-05-27 23:11] - method_runs
+- The prompt-alias probe completed and remained near-zero at 0.001 mIoU with the same implausible dominant predicted classes.
+- Added explicit SCRA and SCGA toggles to the RADSeg encoder without changing the default method path.
+- Submitting a component ablation to isolate whether the collapse comes from the base RADIO dense alignment, SCRA, SCGA, or their combination.
+
 ## Stop Justification
 - Not stopped.
