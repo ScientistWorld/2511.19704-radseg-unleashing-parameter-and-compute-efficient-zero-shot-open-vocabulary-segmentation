@@ -3,7 +3,7 @@
     "coco_stuff_ovss": {
       "results": {
         "constant_person": {
-          "miou": 0.0,
+          "miou": 0.0002566944753203454,
           "param_count_M": 0.0,
           "vision_models": 0
         }

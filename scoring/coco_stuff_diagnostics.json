@@ -1,0 +1,352 @@
+{
+  "run_dir": "outputs/radseg_coco_stuff",
+  "method": "radseg",
+  "experiment": "coco_stuff_ovss",
+  "num_samples": 80,
+  "top_predicted_classes": [
+    {
+      "class_id": 32,
+      "label": "sportsball",
+      "pixels": 3269413
+    },
+    {
+      "class_id": 50,
+      "label": "broccoli",
+      "pixels": 2830363
+    },
+    {
+      "class_id": 79,
+      "label": "toothbrush",
+      "pixels": 2003335
+    },
+    {
+      "class_id": 105,
+      "label": "floor-tile",
+      "pixels": 1837022
+    },
+    {
+      "class_id": 158,
+      "label": "vegetable",
+      "pixels": 1134314
+    },
+    {
+      "class_id": 108,
+      "label": "fog",
+      "pixels": 946240
+    },
+    {
+      "class_id": 14,
+      "label": "bird",
+      "pixels": 545261
+    },
+    {
+      "class_id": 135,
+      "label": "railroad",
+      "pixels": 503980
+    },
+    {
+      "class_id": 99,
+      "label": "dirt",
+      "pixels": 297427
+    },
+    {
+      "class_id": 148,
+      "label": "solid-other",
+      "pixels": 292421
+    },
+    {
+      "class_id": 122,
+      "label": "moss",
+      "pixels": 281556
+    },
+    {
+      "class_id": 46,
+      "label": "banana",
+      "pixels": 276028
+    },
+    {
+      "class_id": 160,
+      "label": "wall-concrete",
+      "pixels": 223272
+    },
+    {
+      "class_id": 132,
+      "label": "platform",
+      "pixels": 208838
+    },
+    {
+      "class_id": 47,
+      "label": "apple",
+      "pixels": 181676
+    },
+    {
+      "class_id": 164,
+      "label": "wall-tile",
+      "pixels": 180283
+    },
+    {
+      "class_id": 159,
+      "label": "wall-brick",
+      "pixels": 165520
+    },
+    {
+      "class_id": 35,
+      "label": "baseballglove",
+      "pixels": 125388
+    },
+    {
+      "class_id": 49,
+      "label": "orange",
+      "pixels": 110474
+    },
+    {
+      "class_id": 170,
+      "label": "wood",
+      "pixels": 102662
+    }
+  ],
+  "top_ground_truth_classes": [
+    {
+      "class_id": 142,
+      "label": "sand",
+      "pixels": 1019389
+    },
+    {
+      "class_id": 159,
+      "label": "wall-brick",
+      "pixels": 908177
+    },
+    {
+      "class_id": 144,
+      "label": "shelf",
+      "pixels": 901054
+    },
+    {
+      "class_id": 111,
+      "label": "furniture-other",
+      "pixels": 864517
+    },
+    {
+      "class_id": 93,
+      "label": "clothes",
+      "pixels": 786248
+    },
+    {
+      "class_id": 146,
+      "label": "skyscraper",
+      "pixels": 733875
+    },
+    {
+      "class_id": 156,
+      "label": "towel",
+      "pixels": 577060
+    },
+    {
+      "class_id": 44,
+      "label": "spoon",
+      "pixels": 542352
+    },
+    {
+      "class_id": 160,
+      "label": "wall-concrete",
+      "pixels": 504071
+    },
+    {
+      "class_id": 83,
+      "label": "bridge",
+      "pixels": 460580
+    },
+    {
+      "class_id": 4,
+      "label": "airplane",
+      "pixels": 447730
+    },
+    {
+      "class_id": 136,
+      "label": "river",
+      "pixels": 366772
+    },
+    {
+      "class_id": 127,
+      "label": "paper",
+      "pixels": 310345
+    },
+    {
+      "class_id": 19,
+      "label": "cow",
+      "pixels": 302220
+    },
+    {
+      "class_id": 45,
+      "label": "bowl",
+      "pixels": 289384
+    },
+    {
+      "class_id": 98,
+      "label": "desk-stuff",
+      "pixels": 280639
+    },
+    {
+      "class_id": 20,
+      "label": "elephant",
+      "pixels": 275827
+    },
+    {
+      "class_id": 115,
+      "label": "hill",
+      "pixels": 262388
+    },
+    {
+      "class_id": 152,
+      "label": "structural-other",
+      "pixels": 255379
+    },
+    {
+      "class_id": 110,
+      "label": "fruit",
+      "pixels": 233264
+    }
+  ],
+  "top_iou_classes": [
+    {
+      "class_id": 122,
+      "label": "moss",
+      "iou": 13.527750417657527,
+      "gt_pixels": 135688,
+      "pred_pixels": 281556
+    },
+    {
+      "class_id": 159,
+      "label": "wall-brick",
+      "iou": 3.8756352568648373,
+      "gt_pixels": 908177,
+      "pred_pixels": 165520
+    },
+    {
+      "class_id": 158,
+      "label": "vegetable",
+      "iou": 3.4310169422316896,
+      "gt_pixels": 56207,
+      "pred_pixels": 1134314
+    },
+    {
+      "class_id": 160,
+      "label": "wall-concrete",
+      "iou": 2.166108084874467,
+      "gt_pixels": 504071,
+      "pred_pixels": 223272
+    },
+    {
+      "class_id": 135,
+      "label": "railroad",
+      "iou": 0.6367532295594234,
+      "gt_pixels": 50922,
+      "pred_pixels": 503980
+    },
+    {
+      "class_id": 105,
+      "label": "floor-tile",
+      "iou": 0.20042263784787995,
+      "gt_pixels": 195257,
+      "pred_pixels": 1837022
+    },
+    {
+      "class_id": 99,
+      "label": "dirt",
+      "iou": 0.1297748688145348,
+      "gt_pixels": 75239,
+      "pred_pixels": 297427
+    },
+    {
+      "class_id": 108,
+      "label": "fog",
+      "iou": 0.08311160674150855,
+      "gt_pixels": 100211,
+      "pred_pixels": 946240
+    },
+    {
+      "class_id": 142,
+      "label": "sand",
+      "iou": 0.005885832506864352,
+      "gt_pixels": 1019389,
+      "pred_pixels": 68
+    },
+    {
+      "class_id": 82,
+      "label": "branch",
+      "iou": 0.0014968864761296503,
+      "gt_pixels": 106476,
+      "pred_pixels": 93943
+    },
+    {
+      "class_id": 165,
+      "label": "wall-wood",
+      "iou": 0.0,
+      "gt_pixels": 11188,
+      "pred_pixels": 51230
+    },
+    {
+      "class_id": 161,
+      "label": "wall-other",
+      "iou": 0.0,
+      "gt_pixels": 6214,
+      "pred_pixels": 35318
+    },
+    {
+      "class_id": 162,
+      "label": "wall-panel",
+      "iou": 0.0,
+      "gt_pixels": 52775,
+      "pred_pixels": 0
+    },
+    {
+      "class_id": 163,
+      "label": "wall-stone",
+      "iou": 0.0,
+      "gt_pixels": 200541,
+      "pred_pixels": 17439
+    },
+    {
+      "class_id": 164,
+      "label": "wall-tile",
+      "iou": 0.0,
+      "gt_pixels": 58499,
+      "pred_pixels": 180283
+    },
+    {
+      "class_id": 155,
+      "label": "textile-other",
+      "iou": 0.0,
+      "gt_pixels": 17256,
+      "pred_pixels": 0
+    },
+    {
+      "class_id": 154,
+      "label": "tent",
+      "iou": 0.0,
+      "gt_pixels": 92722,
+      "pred_pixels": 0
+    },
+    {
+      "class_id": 156,
+      "label": "towel",
+      "iou": 0.0,
+      "gt_pixels": 577060,
+      "pred_pixels": 0
+    },
+    {
+      "class_id": 151,
+      "label": "straw",
+      "iou": 0.0,
+      "gt_pixels": 446,
+      "pred_pixels": 5679
+    },
+    {
+      "class_id": 148,
+      "label": "solid-other",
+      "iou": 0.0,
+      "gt_pixels": 473,
+      "pred_pixels": 292421
+    }
+  ]
+}
