@@ -1,0 +1,191 @@
+{
+  "max_images": 12,
+  "shorter_side": 448,
+  "variants": {
+    "templates_pooler": {
+      "miou": 0.0,
+      "top_predicted": [
+        {
+          "class": "sportsball",
+          "pixels": 754003
+        },
+        {
+          "class": "broccoli",
+          "pixels": 536399
+        },
+        {
+          "class": "toothbrush",
+          "pixels": 509143
+        },
+        {
+          "class": "fog",
+          "pixels": 419310
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 287863
+        },
+        {
+          "class": "bird",
+          "pixels": 176639
+        },
+        {
+          "class": "railroad",
+          "pixels": 96925
+        },
+        {
+          "class": "baseballglove",
+          "pixels": 72011
+        }
+      ]
+    },
+    "direct_pooler": {
+      "miou": 0.009704068700235558,
+      "top_predicted": [
+        {
+          "class": "vegetable",
+          "pixels": 1469139
+        },
+        {
+          "class": "toothbrush",
+          "pixels": 619706
+        },
+        {
+          "class": "broccoli",
+          "pixels": 377028
+        },
+        {
+          "class": "bush",
+          "pixels": 266874
+        },
+        {
+          "class": "elephant",
+          "pixels": 192839
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 113688
+        },
+        {
+          "class": "orange",
+          "pixels": 89567
+        },
+        {
+          "class": "banana",
+          "pixels": 53272
+        }
+      ]
+    },
+    "templates_last_nonpad": {
+      "miou": 0.0,
+      "top_predicted": [
+        {
+          "class": "sportsball",
+          "pixels": 2528226
+        },
+        {
+          "class": "straw",
+          "pixels": 454078
+        },
+        {
+          "class": "tv",
+          "pixels": 145481
+        },
+        {
+          "class": "snowboard",
+          "pixels": 121574
+        },
+        {
+          "class": "river",
+          "pixels": 85640
+        },
+        {
+          "class": "wall-tile",
+          "pixels": 49677
+        },
+        {
+          "class": "wall-concrete",
+          "pixels": 41385
+        },
+        {
+          "class": "wall-other",
+          "pixels": 19256
+        }
+      ]
+    },
+    "direct_last_nonpad": {
+      "miou": 0.012172158553905266,
+      "top_predicted": [
+        {
+          "class": "floor-marble",
+          "pixels": 1259790
+        },
+        {
+          "class": "wall-other",
+          "pixels": 656345
+        },
+        {
+          "class": "solid-other",
+          "pixels": 437676
+        },
+        {
+          "class": "textile-other",
+          "pixels": 371106
+        },
+        {
+          "class": "airplane",
+          "pixels": 222580
+        },
+        {
+          "class": "sportsball",
+          "pixels": 155363
+        },
+        {
+          "class": "railroad",
+          "pixels": 140978
+        },
+        {
+          "class": "tennisracket",
+          "pixels": 138153
+        }
+      ]
+    },
+    "templates_mean_nonpad": {
+      "miou": 0.0017398906913673145,
+      "top_predicted": [
+        {
+          "class": "sportsball",
+          "pixels": 1619403
+        },
+        {
+          "class": "pavement",
+          "pixels": 672588
+        },
+        {
+          "class": "toothbrush",
+          "pixels": 331423
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 257052
+        },
+        {
+          "class": "tennisracket",
+          "pixels": 135859
+        },
+        {
+          "class": "river",
+          "pixels": 111979
+        },
+        {
+          "class": "floor-marble",
+          "pixels": 87101
+        },
+        {
+          "class": "floor-stone",
+          "pixels": 86859
+        }
+      ]
+    }
+  }
+}
