@@ -25,8 +25,8 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 
 ## Remaining
 
-- Run RADSeg on the COCO-Stuff validation slice and compare against the constant-person baseline.
-- If the COCO-Stuff smoke score supports the core claim, scale the benchmark beyond the initial small image count and decide whether to add SAM refinement for RADSeg+.
+- Run RADSeg on a larger COCO-Stuff validation slice with paper-default mid-resolution and prompt denoising.
+- If the corrected COCO-Stuff score supports the core claim, scale the benchmark further and decide whether to add SAM refinement for RADSeg+.
 
 ## Issues
 
@@ -45,6 +45,7 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - Job `474a1d54-e97` completed the corrected RADSeg path end-to-end, reaching `method_runs`. Its 0.00 mIoU score exposed an evaluator/protocol mismatch: COCO instance annotations leave most pixels unlabeled, but the evaluator counted RADSeg predictions on those ignored pixels as false positives. `eval/evaluate_coco_objects.py` now masks predictions to annotated foreground before computing class IoU.
 - Job `ad56344e-f3c` rescored the COCO object-mask artifacts with foreground-only IoU. The majority-person baseline scored 1.98 mIoU, while RADSeg remained at 0.00 mIoU, so the sparse object-mask replacement is not a useful core-claim benchmark. I downloaded the verified COCO-Stuff `stuffthingmaps_trainval2017.zip` archive and added a proper COCO-Stuff 171-class evaluation path.
 - Local validation now confirms the COCO-Stuff code compiles, and the official source labels map onto all 171 RADSeg evaluation labels while leaving source-only/void labels ignored.
+- Job `0aa36676-a9a` completed the first 12-image COCO-Stuff RADSeg smoke test. RADSeg scored 0.39 mIoU versus 0.00 mIoU for the constant-person baseline, but this is not enough for `core_claim`. The next run switches to the paper's COCO-Stuff mid-resolution setting and restores prompt denoising.
 
 ## Deviations from Paper
 

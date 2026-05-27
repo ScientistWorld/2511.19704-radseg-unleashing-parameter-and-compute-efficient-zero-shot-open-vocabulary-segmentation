@@ -14,7 +14,7 @@ set -e
 cd /home/user
 
 export BENCHMARK="${BENCHMARK:-coco_stuff}"
-export MAX_IMAGES="${MAX_IMAGES:-12}"
+export MAX_IMAGES="${MAX_IMAGES:-40}"
 
 bash scripts/reproduce.sh
 python3 validate.py --compare

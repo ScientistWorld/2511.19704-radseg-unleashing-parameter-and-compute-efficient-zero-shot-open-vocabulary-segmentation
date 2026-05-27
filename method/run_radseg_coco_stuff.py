@@ -40,13 +40,15 @@ def main() -> None:
     parser.add_argument("--stuff-root", type=Path, default=Path("data/downloads/coco_stuff164k"))
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/radseg_coco_stuff"))
     parser.add_argument("--max-images", type=int, default=40)
-    parser.add_argument("--shorter-side", type=int, default=336)
+    parser.add_argument("--shorter-side", type=int, default=448)
     parser.add_argument("--model-version", default="c-radio_v3-b")
     parser.add_argument("--lang-model", default="siglip2")
     parser.add_argument("--slide-crop", type=int, default=336)
     parser.add_argument("--slide-stride", type=int, default=224)
     parser.add_argument("--scra-scaling", type=float, default=10.0)
     parser.add_argument("--scga-scaling", type=float, default=10.0)
+    parser.add_argument("--prompt-denoising-thresh", type=float, default=0.5)
+    parser.add_argument("--amp", action="store_true")
     args = parser.parse_args()
 
     os.environ.setdefault("TORCH_HOME", "/home/user/data/downloads/torch")
@@ -71,10 +73,12 @@ def main() -> None:
         slide_stride=args.slide_stride,
         scra_scaling=args.scra_scaling,
         scga_scaling=args.scga_scaling,
-        prompt_denoising_thresh=0.0,
+        prompt_denoising_thresh=args.prompt_denoising_thresh,
         prediction_thresh=0.0,
-        amp=True,
+        amp=args.amp,
     )
+    # Match the released MMSeg wrapper: preprocessing is handled outside RADIO.
+    preprocessor = model.model.make_preprocessor_external()
 
     tfm = T.ToTensor()
     manifest = {
@@ -92,6 +96,7 @@ def main() -> None:
             img = Image.open(image_path).convert("RGB")
             x = tfm(img).unsqueeze(0).to(model.device)
             x = resize_shorter_side(x, args.shorter_side)
+            x = preprocessor(x)
             _, pred = model.encode_image_to_feat_map(
                 x, orig_img_size=(sample.height, sample.width), return_preds=True, ignore_label=False
             )

@@ -69,5 +69,10 @@
 - Downloaded and unpacked the verified COCO-Stuff 164k stuff-thing annotation archive, which is much closer to the paper's dense semantic segmentation benchmark.
 - Added COCO-Stuff data loading, source-id to 171-class conversion, baseline, RADSeg runner, evaluator, scoring target updates, and scripts for the next GPU smoke job.
 
+### [2026-05-27 22:16] - method_runs
+- First COCO-Stuff smoke job completed end-to-end: RADSeg scored 0.39 mIoU and the constant-person baseline scored 0.00 mIoU on 12 images.
+- This remains below a defensible core-claim threshold, so the milestone stays at `method_runs`.
+- Restored the paper's COCO-Stuff mid-resolution input setting and prompt denoising threshold for the next run.
+
 ## Stop Justification
 - Not stopped.
