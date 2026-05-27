@@ -1,0 +1,94 @@
+{
+  "max_images": 12,
+  "shorter_side": 448,
+  "preprocess_mode": "radio_external",
+  "aggregation": "max",
+  "num_classes": 171,
+  "num_alias_prompts": 247,
+  "max_aliases_per_class": 3,
+  "miou": 0.0011862603409388403,
+  "top_predicted": [
+    {
+      "class": "floor-tile",
+      "pixels": 1442484
+    },
+    {
+      "class": "sportsball",
+      "pixels": 351981
+    },
+    {
+      "class": "fog",
+      "pixels": 313643
+    },
+    {
+      "class": "ceiling-tile",
+      "pixels": 240908
+    },
+    {
+      "class": "broccoli",
+      "pixels": 185411
+    },
+    {
+      "class": "toothbrush",
+      "pixels": 183861
+    },
+    {
+      "class": "bird",
+      "pixels": 129540
+    },
+    {
+      "class": "baseballglove",
+      "pixels": 99426
+    },
+    {
+      "class": "wall-concrete",
+      "pixels": 73603
+    },
+    {
+      "class": "branch",
+      "pixels": 71719
+    }
+  ],
+  "top_ground_truth": [
+    {
+      "class": "person",
+      "pixels": 484829
+    },
+    {
+      "class": "bear",
+      "pixels": 275827
+    },
+    {
+      "class": "tree",
+      "pixels": 232775
+    },
+    {
+      "class": "teddybear",
+      "pixels": 228646
+    },
+    {
+      "class": "snow",
+      "pixels": 213773
+    },
+    {
+      "class": "wall-other",
+      "pixels": 187693
+    },
+    {
+      "class": "house",
+      "pixels": 175494
+    },
+    {
+      "class": "grass",
+      "pixels": 145385
+    },
+    {
+      "class": "wall-concrete",
+      "pixels": 124224
+    },
+    {
+      "class": "playingfield",
+      "pixels": 121945
+    }
+  ]
+}
