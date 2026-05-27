@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: method_runs
-notes: "CPU-only rescore of completed baseline and RADSeg artifacts with foreground-only COCO-object IoU."
+notes: "Run 12-image COCO-Stuff RADSeg smoke test with the dense-label benchmark."

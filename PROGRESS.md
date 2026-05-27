@@ -5,6 +5,7 @@
 - Paper analysis is complete enough to implement the core RADSeg pipeline.
 - The released RADSeg and RADIO code are vendored under `method/` with local-loading patches for compute nodes without internet.
 - Data utilities build COCO object semantic masks from COCO 2017 instance annotations without importing from `method/`.
+- COCO-Stuff 164k validation annotations are downloaded and a dense-label data loader/evaluator is implemented.
 - A simple majority-class baseline and a method-agnostic evaluator are implemented.
 - Container and setup scripts install the Python dependencies needed by RADSeg, RADIO, COCO mask decoding, and evaluation.
 
@@ -14,7 +15,7 @@ The evaluator successfully scored the simple majority baseline on the 12-image s
 
 - Majority-person baseline: 0.62 mIoU, 0 parameters, 0 vision models
 
-Job `474a1d54-e97` completed the corrected RADSeg CLS-adaptor dense alignment path and wrote prediction artifacts for 12 COCO validation images. The initial score was 0.00 mIoU because the evaluator treated unlabeled COCO background as negative labels. For this COCO-object substitute, background is an ignore region, so the evaluator now computes IoU over annotated foreground pixels only.
+Job `474a1d54-e97` completed the corrected RADSeg CLS-adaptor dense alignment path and wrote prediction artifacts for 12 COCO object-mask validation images. Follow-up evaluation still scored 0.00 mIoU, showing that sparse instance masks are a poor substitute for the paper's dense semantic setting. The workspace now includes COCO-Stuff 164k validation annotations, a label-id converter, a COCO-Stuff evaluator, and COCO-Stuff method/baseline runners.
 
 Reference paper numbers used for comparison are the closest reported COCO-Stuff mid-resolution 2D results:
 
@@ -24,8 +25,8 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 
 ## Remaining
 
-- Rescore the completed RADSeg artifacts with foreground-only COCO-object IoU.
-- If the corrected score improves over the majority baseline, scale the benchmark beyond the initial small image count and decide whether to add SAM refinement for RADSeg+.
+- Run RADSeg on the COCO-Stuff validation slice and compare against the constant-person baseline.
+- If the COCO-Stuff smoke score supports the core claim, scale the benchmark beyond the initial small image count and decide whether to add SAM refinement for RADSeg+.
 
 ## Issues
 
@@ -42,9 +43,11 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - Job `88a7ef1d-6b0` reached cosine comparison with matching 1152-D image and text embeddings. It failed because text embeddings were float32 while image features were float16 under autocast. `compute_cos_sim` now promotes both operands to a common dtype before normalization and matrix multiplication.
 - Job `9a159c5c-a94` completed the full baseline, RADSeg inference, evaluation, and `validate.py --compare`. The RADSeg smoke score was 0.08 mIoU, below the 0.62 mIoU majority baseline. That exposed a methodological error in the previous compatibility patch: dense features were aligned with `feat_mlp`, which corresponds to the SigLIP patch-token route rather than the paper's RADSeg CLS-adaptor route. The local RADSeg copy now uses `head_mlp` for dense language alignment, while the earlier SigLIP2 text-head identity patch keeps text and image embeddings in the same 1152-D RADIO space.
 - Job `474a1d54-e97` completed the corrected RADSeg path end-to-end, reaching `method_runs`. Its 0.00 mIoU score exposed an evaluator/protocol mismatch: COCO instance annotations leave most pixels unlabeled, but the evaluator counted RADSeg predictions on those ignored pixels as false positives. `eval/evaluate_coco_objects.py` now masks predictions to annotated foreground before computing class IoU.
+- Job `ad56344e-f3c` rescored the COCO object-mask artifacts with foreground-only IoU. The majority-person baseline scored 1.98 mIoU, while RADSeg remained at 0.00 mIoU, so the sparse object-mask replacement is not a useful core-claim benchmark. I downloaded the verified COCO-Stuff `stuffthingmaps_trainval2017.zip` archive and added a proper COCO-Stuff 171-class evaluation path.
+- Local validation now confirms the COCO-Stuff code compiles, and the official source labels map onto all 171 RADSeg evaluation labels while leaving source-only/void labels ignored.
 
 ## Deviations from Paper
 
-- **Dataset**: The paper's closest reference result is COCO-Stuff semantic segmentation. This reproduction initially uses COCO 2017 object instance annotations converted to foreground semantic masks because COCO assets are available in the shared cache and can be redistributed through `scripts/download.sh`.
+- **Dataset**: The main reproduction now uses COCO-Stuff 164k validation annotations. Earlier COCO 2017 object-mask utilities are retained only as a smoke-test fallback.
 - **Scale**: The first submitted run uses a small fixed subset for smoke testing. The method and evaluator support larger image counts through `MAX_IMAGES`.
 - **Variant**: The first method run implements RADSeg without SAM refinement. RADSeg+ remains a planned extension.

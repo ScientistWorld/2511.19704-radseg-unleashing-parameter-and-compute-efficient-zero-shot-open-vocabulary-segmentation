@@ -6,7 +6,7 @@ Use no more than one primary vision encoder with no more than 125M vision-encode
 
 ## Data
 
-Evaluate on the provided COCO 2017 validation object-mask slice. Do not train or tune on the selected validation images or their labels. No additional segmentation labels may be added for this benchmark.
+Evaluate on the provided COCO-Stuff 164k validation slice. Do not train or tune on the selected validation images or their labels. No additional segmentation labels may be added for this benchmark.
 
 ## Evaluation
 

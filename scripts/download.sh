@@ -9,9 +9,9 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: ~2.5 GB (COCO 2017 val/annotations,
-# RADIOv3-base checkpoint, SigLIP2 model).
-# Estimated disk usage after extraction: ~3 GB.
+# Estimated total download size: ~3.2 GB (COCO 2017 val/annotations,
+# COCO-Stuff 164k annotations, RADIOv3-base checkpoint, SigLIP2 model).
+# Estimated disk usage after extraction: ~4 GB.
 #
 # This script writes only to workspace-local paths so a fresh clone can
 # repopulate `data/downloads/` without relying on machine-local caches.
@@ -30,6 +30,13 @@ fi
 if [ ! -f data/downloads/coco/annotations/instances_val2017.json ]; then
   wget -nc http://images.cocodataset.org/annotations/annotations_trainval2017.zip -P data/downloads/coco
   unzip -n data/downloads/coco/annotations_trainval2017.zip -d data/downloads/coco
+fi
+
+mkdir -p data/downloads/coco_stuff164k
+if [ ! -d data/downloads/coco_stuff164k/val2017 ]; then
+  curl -L --fail -o data/downloads/coco_stuff164k/stuffthingmaps_trainval2017.zip \
+    https://calvin-vision.net/wp-content/uploads/data/cocostuffdataset/stuffthingmaps_trainval2017.zip
+  unzip -n data/downloads/coco_stuff164k/stuffthingmaps_trainval2017.zip -d data/downloads/coco_stuff164k
 fi
 
 if [ ! -f data/downloads/torch/hub/checkpoints/c-radio_v3-b_half.pth.tar ]; then

@@ -18,5 +18,15 @@ set -e
 cd /home/user
 
 MAX_IMAGES="${MAX_IMAGES:-40}"
-python3 baseline/run_majority_coco.py --max-images "$MAX_IMAGES"
-SCORES_OUTPUT=scoring/baseline_scores.json bash scripts/evaluate.sh outputs/majority_coco_objects
+BENCHMARK="${BENCHMARK:-coco_stuff}"
+
+if [ "$BENCHMARK" = "coco_stuff" ]; then
+  python3 baseline/run_constant_coco_stuff.py --max-images "$MAX_IMAGES"
+  SCORES_OUTPUT=scoring/baseline_scores.json bash scripts/evaluate.sh outputs/constant_coco_stuff
+elif [ "$BENCHMARK" = "coco_objects" ]; then
+  python3 baseline/run_majority_coco.py --max-images "$MAX_IMAGES"
+  SCORES_OUTPUT=scoring/baseline_scores.json bash scripts/evaluate.sh outputs/majority_coco_objects
+else
+  echo "Unknown BENCHMARK=$BENCHMARK" >&2
+  exit 1
+fi

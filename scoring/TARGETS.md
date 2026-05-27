@@ -1,13 +1,13 @@
 # Evaluation Targets
 
-## Primary: coco_objects_ovss
+## Primary: coco_stuff_ovss
 
-Tests whether an open-vocabulary segmentation system can assign correct semantic object labels to COCO validation pixels from text class names.
+Tests whether an open-vocabulary segmentation system can assign correct dense semantic labels to COCO-Stuff validation pixels from text class names.
 
 - **Metric**: `miou` (higher is better)
 - **Run**: `bash scripts/evaluate.sh`
 
-## Constraint: coco_objects_ovss
+## Constraint: coco_stuff_ovss
 
 Tracks whether segmentation quality is achieved without scaling to larger or multi-encoder vision systems.
 

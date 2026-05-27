@@ -29,7 +29,23 @@ mkdir -p scoring
 SCORES_OUTPUT="${SCORES_OUTPUT:-scoring/scores.json}"
 
 if [ "$#" -eq 0 ]; then
-  set -- outputs/radseg_coco_objects
+  set -- outputs/radseg_coco_stuff
 fi
 
-python3 eval/evaluate_coco_objects.py --run-dirs "$@" --output "$SCORES_OUTPUT"
+EXPERIMENT="$(python3 - "$1" <<'PY'
+import json
+import sys
+from pathlib import Path
+with (Path(sys.argv[1]) / "manifest.json").open("r") as f:
+    print(json.load(f)["experiment"])
+PY
+)"
+
+if [ "$EXPERIMENT" = "coco_stuff_ovss" ]; then
+  python3 eval/evaluate_coco_stuff.py --run-dirs "$@" --output "$SCORES_OUTPUT"
+elif [ "$EXPERIMENT" = "coco_objects_ovss" ]; then
+  python3 eval/evaluate_coco_objects.py --run-dirs "$@" --output "$SCORES_OUTPUT"
+else
+  echo "Unknown experiment=$EXPERIMENT" >&2
+  exit 1
+fi

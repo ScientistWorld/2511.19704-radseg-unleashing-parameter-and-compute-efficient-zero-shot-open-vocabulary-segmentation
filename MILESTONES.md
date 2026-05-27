@@ -64,5 +64,10 @@
 - The existing evaluator reported 0.00 mIoU, but inspection showed it was counting every unlabeled COCO background pixel as a false positive even though the substitute benchmark defines background as ignore.
 - Patched the evaluator to compute class IoU only over annotated foreground pixels and submitting a CPU-only rescore of the existing artifacts.
 
+### [2026-05-27 22:00] - method_runs
+- CPU-only rescore kept RADSeg at 0.00 mIoU on the sparse COCO object-mask substitute while the majority-person baseline scored 1.98 mIoU.
+- Downloaded and unpacked the verified COCO-Stuff 164k stuff-thing annotation archive, which is much closer to the paper's dense semantic segmentation benchmark.
+- Added COCO-Stuff data loading, source-id to 171-class conversion, baseline, RADSeg runner, evaluator, scoring target updates, and scripts for the next GPU smoke job.
+
 ## Stop Justification
 - Not stopped.

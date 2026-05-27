@@ -17,6 +17,15 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 
 MAX_IMAGES="${MAX_IMAGES:-40}"
-python3 method/run_radseg_coco.py --max-images "$MAX_IMAGES"
+BENCHMARK="${BENCHMARK:-coco_stuff}"
 
-bash scripts/evaluate.sh outputs/radseg_coco_objects
+if [ "$BENCHMARK" = "coco_stuff" ]; then
+  python3 method/run_radseg_coco_stuff.py --max-images "$MAX_IMAGES"
+  bash scripts/evaluate.sh outputs/radseg_coco_stuff
+elif [ "$BENCHMARK" = "coco_objects" ]; then
+  python3 method/run_radseg_coco.py --max-images "$MAX_IMAGES"
+  bash scripts/evaluate.sh outputs/radseg_coco_objects
+else
+  echo "Unknown BENCHMARK=$BENCHMARK" >&2
+  exit 1
+fi
