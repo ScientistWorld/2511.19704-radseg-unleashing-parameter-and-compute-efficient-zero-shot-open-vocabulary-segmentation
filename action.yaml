@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a RADSeg component ablation to isolate whether base dense alignment, SCRA, or SCGA causes the remaining class collapse."
+notes: "Run a summary-level RADIO/SigLIP retrieval probe to distinguish text-adaptor failure from dense spatial-alignment failure."

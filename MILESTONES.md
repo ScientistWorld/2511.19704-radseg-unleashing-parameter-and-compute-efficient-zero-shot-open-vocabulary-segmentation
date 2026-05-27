@@ -120,5 +120,10 @@
 - Added explicit SCRA and SCGA toggles to the RADSeg encoder without changing the default method path.
 - Submitting a component ablation to isolate whether the collapse comes from the base RADIO dense alignment, SCRA, SCGA, or their combination.
 
+### [2026-05-27 23:18] - method_runs
+- The component ablation completed: disabling both SCRA and SCGA still scored only 0.006 mIoU, and the full RADSeg path scored 0.000 mIoU on the tiny slice.
+- This localizes the remaining failure below RADSeg's aggregation modules, likely in the RADIO/SigLIP adaptor bridge or dense spatial alignment.
+- Added a summary-level zero-shot retrieval probe to compare whole-image RADIO SigLIP summary retrieval against mean-pooled dense retrieval.
+
 ## Stop Justification
 - Not stopped.

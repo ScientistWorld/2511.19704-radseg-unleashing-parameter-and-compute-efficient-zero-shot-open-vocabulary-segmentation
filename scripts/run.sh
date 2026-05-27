@@ -13,9 +13,9 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_components.py \
-  --max-images 8 \
+python3 method/probe_radseg_summary_zero_shot.py \
+  --max-images 24 \
   --shorter-side 448 \
-  --prompt-denoising-thresh 0.0 \
   --preprocess-mode radio_external \
-  --output scoring/radseg_component_probe.json
+  --top-k 10 \
+  --output scoring/radseg_summary_probe.json
