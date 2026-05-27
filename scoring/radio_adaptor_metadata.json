@@ -1,0 +1,459 @@
+{
+  "args_summary": {
+    "cls_token_per_teacher": true,
+    "damp": null,
+    "dtype": "torch.float32",
+    "model": "vit_base_patch16_v2_224",
+    "spectral_heads": false,
+    "spectral_reparam": false,
+    "teachers": [
+      {
+        "fd_normalize": false,
+        "feature_distillation": true,
+        "input_size": 378,
+        "model": "ViT-H-14-378-quickgelu",
+        "name": "clip",
+        "pretrained": "dfn5b",
+        "type": "open_clip",
+        "use_summary": true
+      },
+      {
+        "fd_normalize": false,
+        "feature_distillation": true,
+        "input_size": 432,
+        "model": "siglip2-so400m",
+        "name": "siglip2",
+        "type": "siglip2",
+        "use_summary": true
+      },
+      {
+        "fd_normalize": false,
+        "feature_distillation": true,
+        "input_size": 224,
+        "model": "dinov2_vitg14_reg",
+        "name": "dino_v2",
+        "type": "dino_v2",
+        "use_summary": true
+      },
+      {
+        "fd_normalize": false,
+        "feature_distillation": true,
+        "input_size": 1024,
+        "model": "vit-h",
+        "name": "sam",
+        "type": "sam",
+        "use_summary": false
+      }
+    ]
+  },
+  "checkpoint": "data/downloads/torch/hub/checkpoints/c-radio_v3-b_half.pth.tar",
+  "checkpoint_keys": [
+    "arch",
+    "args",
+    "state_dict",
+    "version"
+  ],
+  "shape_summary": {
+    "teacher_projection_shapes": {
+      "clip": {
+        "feature_projections.blocks.0.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.blocks.1.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.fc1.bias": [
+          1520
+        ],
+        "feature_projections.fc1.weight": [
+          1520,
+          768
+        ],
+        "feature_projections.final.0.bias": [
+          1520
+        ],
+        "feature_projections.final.0.weight": [
+          1520
+        ],
+        "feature_projections.final.2.bias": [
+          1280
+        ],
+        "feature_projections.final.2.weight": [
+          1280,
+          1520
+        ],
+        "heads.blocks.0.0.bias": [
+          1520
+        ],
+        "heads.blocks.0.0.weight": [
+          1520
+        ],
+        "heads.blocks.0.2.bias": [
+          1520
+        ],
+        "heads.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.blocks.1.0.bias": [
+          1520
+        ],
+        "heads.blocks.1.0.weight": [
+          1520
+        ],
+        "heads.blocks.1.2.bias": [
+          1520
+        ],
+        "heads.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.fc1.bias": [
+          1520
+        ],
+        "heads.fc1.weight": [
+          1520,
+          768
+        ],
+        "heads.final.0.bias": [
+          1520
+        ],
+        "heads.final.0.weight": [
+          1520
+        ],
+        "heads.final.2.bias": [
+          1024
+        ],
+        "heads.final.2.weight": [
+          1024,
+          1520
+        ]
+      },
+      "dino_v2": {
+        "feature_projections.blocks.0.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.blocks.1.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.fc1.bias": [
+          1520
+        ],
+        "feature_projections.fc1.weight": [
+          1520,
+          768
+        ],
+        "feature_projections.final.0.bias": [
+          1520
+        ],
+        "feature_projections.final.0.weight": [
+          1520
+        ],
+        "feature_projections.final.2.bias": [
+          1536
+        ],
+        "feature_projections.final.2.weight": [
+          1536,
+          1520
+        ],
+        "heads.blocks.0.0.bias": [
+          1520
+        ],
+        "heads.blocks.0.0.weight": [
+          1520
+        ],
+        "heads.blocks.0.2.bias": [
+          1520
+        ],
+        "heads.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.blocks.1.0.bias": [
+          1520
+        ],
+        "heads.blocks.1.0.weight": [
+          1520
+        ],
+        "heads.blocks.1.2.bias": [
+          1520
+        ],
+        "heads.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.fc1.bias": [
+          1520
+        ],
+        "heads.fc1.weight": [
+          1520,
+          768
+        ],
+        "heads.final.0.bias": [
+          1520
+        ],
+        "heads.final.0.weight": [
+          1520
+        ],
+        "heads.final.2.bias": [
+          1536
+        ],
+        "heads.final.2.weight": [
+          1536,
+          1520
+        ]
+      },
+      "sam": {
+        "feature_projections.blocks.0.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.blocks.1.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.fc1.bias": [
+          1520
+        ],
+        "feature_projections.fc1.weight": [
+          1520,
+          768
+        ],
+        "feature_projections.final.0.bias": [
+          1520
+        ],
+        "feature_projections.final.0.weight": [
+          1520
+        ],
+        "feature_projections.final.2.bias": [
+          1280
+        ],
+        "feature_projections.final.2.weight": [
+          1280,
+          1520
+        ],
+        "heads.blocks.0.0.bias": [
+          1520
+        ],
+        "heads.blocks.0.0.weight": [
+          1520
+        ],
+        "heads.blocks.0.2.bias": [
+          1520
+        ],
+        "heads.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.blocks.1.0.bias": [
+          1520
+        ],
+        "heads.blocks.1.0.weight": [
+          1520
+        ],
+        "heads.blocks.1.2.bias": [
+          1520
+        ],
+        "heads.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.fc1.bias": [
+          1520
+        ],
+        "heads.fc1.weight": [
+          1520,
+          768
+        ],
+        "heads.final.0.bias": [
+          1520
+        ],
+        "heads.final.0.weight": [
+          1520
+        ],
+        "heads.final.2.bias": [
+          1280
+        ],
+        "heads.final.2.weight": [
+          1280,
+          1520
+        ]
+      },
+      "siglip2": {
+        "feature_projections.blocks.0.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.blocks.1.0.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.0.weight": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.bias": [
+          1520
+        ],
+        "feature_projections.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "feature_projections.fc1.bias": [
+          1520
+        ],
+        "feature_projections.fc1.weight": [
+          1520,
+          768
+        ],
+        "feature_projections.final.0.bias": [
+          1520
+        ],
+        "feature_projections.final.0.weight": [
+          1520
+        ],
+        "feature_projections.final.2.bias": [
+          1152
+        ],
+        "feature_projections.final.2.weight": [
+          1152,
+          1520
+        ],
+        "heads.blocks.0.0.bias": [
+          1520
+        ],
+        "heads.blocks.0.0.weight": [
+          1520
+        ],
+        "heads.blocks.0.2.bias": [
+          1520
+        ],
+        "heads.blocks.0.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.blocks.1.0.bias": [
+          1520
+        ],
+        "heads.blocks.1.0.weight": [
+          1520
+        ],
+        "heads.blocks.1.2.bias": [
+          1520
+        ],
+        "heads.blocks.1.2.weight": [
+          1520,
+          1520
+        ],
+        "heads.fc1.bias": [
+          1520
+        ],
+        "heads.fc1.weight": [
+          1520,
+          768
+        ],
+        "heads.final.0.bias": [
+          1520
+        ],
+        "heads.final.0.weight": [
+          1520
+        ],
+        "heads.final.2.bias": [
+          1152
+        ],
+        "heads.final.2.weight": [
+          1152,
+          1520
+        ]
+      }
+    },
+    "top_level_prefix_counts": {
+      "_feature_projections": 56,
+      "_heads": 56,
+      "_loss_states": 32,
+      "adaloss": 1,
+      "base_model": 172,
+      "input_conditioner": 2,
+      "lean_in_expected_losses": 1,
+      "weight_balance_mask": 1
+    }
+  },
+  "teacher_names": [
+    "clip",
+    "siglip2",
+    "dino_v2",
+    "sam"
+  ],
+  "teacher_types": {
+    "clip": "open_clip",
+    "dino_v2": "dino_v2",
+    "sam": "sam",
+    "siglip2": "siglip2"
+  },
+  "uses_state_dict_ema": false
+}
