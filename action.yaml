@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Smoke test the RADSeg reproduction on 12 COCO-object validation images: run majority baseline, RADSeg, evaluation, and validation."
+notes: "Retry the 12-image RADSeg smoke test after fixing missing python command by using python3 and adding python-is-python3."
