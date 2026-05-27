@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry the 12-image RADSeg smoke test after fixing JSON serialization of Path-valued run settings in baseline and method manifests."
+notes: "Retry the 12-image RADSeg smoke test after pinning transformers==4.49.0 and routing the diagnostic baseline score outside final scores.json."
