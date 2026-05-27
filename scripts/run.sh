@@ -13,9 +13,8 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_summary_zero_shot.py \
-  --max-images 24 \
+python3 method/probe_radseg_projection_head.py \
+  --max-images 8 \
   --shorter-side 448 \
-  --preprocess-mode radio_external \
-  --top-k 10 \
-  --output scoring/radseg_summary_probe.json
+  --preprocess-mode mmseg_rgb \
+  --output scoring/radseg_projection_head_probe.json

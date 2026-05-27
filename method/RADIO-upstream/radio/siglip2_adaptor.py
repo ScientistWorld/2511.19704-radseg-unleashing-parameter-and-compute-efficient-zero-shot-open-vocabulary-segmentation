@@ -47,6 +47,7 @@ class SigLIP2Adaptor(GenericAdaptor):
 
         self.tokenizer = SigLIP2WrappedTokenizer(proc)
         self.text_model = model.text_model
+        self.radio_text_projection_head = None
         target_dim = _last_linear_out_features(self.head_mlp)
         text_head = getattr(self.text_model, "head", None)
         if (
@@ -54,6 +55,9 @@ class SigLIP2Adaptor(GenericAdaptor):
             and text_head.out_features != target_dim
             and text_head.in_features == target_dim
         ):
+            self.radio_text_projection_head = text_head.eval()
+            for param in self.radio_text_projection_head.parameters():
+                param.requires_grad_(False)
             # RADIOv3-b's SigLIP2 dense adaptor is trained against the
             # text-transformer hidden space, while newer Transformers releases
             # expose the checkpoint's final 1536-D SigLIP projection as

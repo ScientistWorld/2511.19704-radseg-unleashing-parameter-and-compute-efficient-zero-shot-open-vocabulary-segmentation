@@ -130,5 +130,9 @@
 - Patched the probe to split the summary into 768-D token slices, score each slice and their mean, and keep the dense mean comparison.
 - Resubmitting the diagnostic; no reproduction milestone changes.
 
+### [2026-05-27 23:28] - method_runs
+- Completed a summary/dense text-retrieval probe after splitting RADIO's concatenated summary into adaptor-sized token slices.
+- Retrieval remained weak even before segmentation post-processing, so the next probe checks whether SigLIP2's preserved final projection head should be applied to both image and text embeddings.
+
 ## Stop Justification
 - Not stopped.

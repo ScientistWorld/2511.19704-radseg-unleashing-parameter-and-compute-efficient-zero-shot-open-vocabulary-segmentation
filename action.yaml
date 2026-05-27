@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the summary-level RADIO/SigLIP retrieval probe after splitting RADIO's concatenated summary into adaptor-sized token slices."
+notes: "Probe whether applying SigLIP2's preserved final projection head to both RADSeg image features and text embeddings fixes the class-space collapse."
