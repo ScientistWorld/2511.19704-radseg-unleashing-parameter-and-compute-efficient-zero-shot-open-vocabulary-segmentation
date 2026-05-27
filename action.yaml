@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Rerun the standard 40-image COCO-Stuff RADSeg method/evaluation path with the checkpoint-matched SigLIP2-SO400M text backbone."
+milestone: core_claim
+notes: "Test the paper-default prompt denoising threshold on the 40-image COCO-Stuff slice after the SigLIP2-SO400M fix."

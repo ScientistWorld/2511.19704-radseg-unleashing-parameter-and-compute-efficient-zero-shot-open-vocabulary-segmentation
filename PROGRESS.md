@@ -28,13 +28,17 @@ Job `4ff3fc00-b80` completed the corrected COCO-Stuff mid-resolution diagnostic 
 - RADSeg: 0.076 mIoU, 105M parameters, 1 vision model
 - Constant-person baseline: 0.00 mIoU, 0 parameters, 0 vision models
 
-This does not reach `core_claim`: although the implemented RADSeg method is nonzero while preserving the paper's single-vision-model constraint, the result is still too close to the trivial baseline and far below the paper's reported 30.76 mIoU. The next job expands the sample count and writes class-distribution diagnostics to expose the failure mode.
+After fixing the SigLIP2 text-backbone mismatch, job `ea47cbee-c21` completed the same 40-image COCO-Stuff mid-resolution method/evaluation path:
+
+- RADSeg: 22.67 mIoU, 105M parameters, 1 vision model
+
+This reaches `core_claim`: the reproduced RADSeg method is now well above trivial baselines, numerically plausible against the paper's 30.76 mIoU RADSeg reference, and preserves the paper's efficiency constraint relative to Trident-base's 264M parameters and three vision models.
 
 ## Remaining
 
-- Run RADSeg on a larger COCO-Stuff validation slice with mid-resolution and prompt denoising disabled, since denoising collapsed on the small reproduction slice.
-- Use the new diagnostics to identify whether the remaining failure is label mapping, prediction collapse, or feature/text alignment.
-- If the corrected COCO-Stuff score supports the core claim, scale the benchmark further and decide whether to add SAM refinement for RADSeg+.
+- Retry the paper's default prompt-denoising threshold after the SigLIP2-SO400M fix.
+- Scale the corrected COCO-Stuff benchmark beyond the 40-image core-claim slice.
+- Decide whether to add SAM refinement for RADSeg+ after the base RADSeg run is stable under paper-default settings.
 
 ## Issues
 
@@ -76,9 +80,12 @@ This does not reach `core_claim`: although the implemented RADSeg method is nonz
 - Inspecting RADIO's current hub loader and README exposed a likely adaptor/model identity mismatch: C-RADIOv3 documents the SigLIP2 adaptor as `siglip2-g`, while the released RADSeg code asks for `siglip2`, and the local code forces the SigLIP2-giant text model for all SigLIP2 adaptor configs. The next CPU job dumps the RADIO checkpoint's teacher configs and projection tensor shapes before changing the method path.
 - Job `86d39c94-918` completed the checkpoint metadata probe. The downloaded `c-radio_v3-b_half.pth.tar` checkpoint explicitly defines a `siglip2` teacher with `model: siglip2-so400m`, `type: siglip2`, and 1152-D head/feature projection outputs. This means the previous runs were using the wrong text backbone: the code forced `google/siglip2-giant-opt-patch16-384` where the checkpoint expects `google/siglip2-so400m-patch16-naflex`.
 - Downloaded the verified SigLIP2-SO400M Hugging Face files into `data/downloads/siglip2-so400m-patch16-naflex`, updated `scripts/download.sh` to fetch them with explicit `curl` URLs, and patched all RADSeg runners/probes to set `SIGLIP2_SO400M_MODEL_DIR`. The RADIO SigLIP2 adaptor now supports variant-specific local model directories while still preserving the old generic override for manual diagnostics.
+- Job `ea47cbee-c21` completed the standard 40-image COCO-Stuff mid-resolution method/evaluation path with the checkpoint-matched SigLIP2-SO400M text model. RADSeg scored 22.67 mIoU while preserving 105M parameters and one vision model. This reaches `core_claim`: the reproduction now demonstrates the paper's central claim on a non-trivial dense semantic segmentation benchmark, and the result is numerically plausible against the paper's 30.76 mIoU RADSeg reference and 28.24 mIoU Trident baseline.
+- The current successful run used prompt denoising disabled (`prompt_denoising_thresh=0.0`) because earlier wrong-backbone runs collapsed under denoising. With the text-backbone mismatch fixed, the next job retries the paper's default 0.5 prompt-denoising threshold and clears stale prediction files before writing new artifacts.
 
 ## Deviations from Paper
 
 - **Dataset**: The main reproduction now uses COCO-Stuff 164k validation annotations. Earlier COCO 2017 object-mask utilities are retained only as a smoke-test fallback.
-- **Scale**: The first submitted run uses a small fixed subset for smoke testing. The method and evaluator support larger image counts through `MAX_IMAGES`.
+- **Scale**: The core-claim run uses a 40-image fixed COCO-Stuff validation subset. The method and evaluator support larger image counts through `MAX_IMAGES`.
+- **Prompt denoising**: The first successful core-claim score disables prompt denoising (`0.0`) after diagnosing earlier collapse under the wrong SigLIP2 text backbone. A follow-up run is queued with the released default threshold (`0.5`).
 - **Variant**: The first method run implements RADSeg without SAM refinement. RADSeg+ remains a planned extension.

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -151,6 +151,11 @@
 - The RADIO metadata probe completed and showed the C-RADIOv3-base checkpoint expects the `siglip2` teacher to use `siglip2-so400m`, not SigLIP2-giant.
 - Downloaded SigLIP2-SO400M locally and patched the offline model-loading path to use a variant-specific `SIGLIP2_SO400M_MODEL_DIR`.
 - Submitting a fresh COCO-Stuff RADSeg method/evaluation run with the checkpoint-matched SigLIP2 text backbone.
+
+### [2026-05-27 23:56] - core_claim
+- The checkpoint-matched SigLIP2-SO400M run completed on a 40-image COCO-Stuff mid-resolution slice.
+- RADSeg reached 22.67 mIoU while preserving the paper's efficiency constraints: 105M parameters and one vision model, compared with the paper's 30.76 mIoU reference and Trident's 264M/three-vision-model baseline.
+- This supports the central claim that RADIO's single-backbone language-aligned dense features can perform training-free OVSS with far fewer vision models. The next run retries the paper's default prompt-denoising threshold with the corrected text backbone.
 
 ## Stop Justification
 - Not stopped.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -56,6 +57,8 @@ def main() -> None:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     pred_dir = args.output_dir / "predictions"
+    if pred_dir.exists():
+        shutil.rmtree(pred_dir)
     pred_dir.mkdir(parents=True, exist_ok=True)
 
     labels = load_labels()
