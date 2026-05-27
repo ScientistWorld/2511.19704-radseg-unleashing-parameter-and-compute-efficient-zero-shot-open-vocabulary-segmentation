@@ -166,6 +166,7 @@ class RADSegEncoder(ImageSemSegEncoder):
                scga_scaling: float = 10.0,
                enable_scra: bool = True,
                enable_scga: bool = True,
+               use_text_projection_head: bool = True,
                slide_crop: int = 336,
                slide_stride: int = 224,
                # Sam refinement args
@@ -202,6 +203,10 @@ class RADSegEncoder(ImageSemSegEncoder):
     # We want to control when that happens.
     self.lang_adaptor = self.model.adaptors[lang_model]
     self.sam_adaptor = self.model.adaptors["sam"]
+    self.text_projection_head = getattr(self.lang_adaptor, "radio_text_projection_head", None)
+    self.use_text_projection_head = use_text_projection_head and self.text_projection_head is not None
+    if self.use_text_projection_head:
+      self.text_projection_head = self.text_projection_head.to(self.device).eval()
     self.model.adaptors = None
     last_block = self.model.model.blocks[-1]
     last_block.attn = SelfCorrelatingRecursiveAttn(
@@ -295,6 +300,8 @@ class RADSegEncoder(ImageSemSegEncoder):
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
       text = self.lang_adaptor.tokenizer(prompts).to(self.device)
       text_features = self.lang_adaptor.encode_text(text)
+      if self.use_text_projection_head:
+        text_features = self.text_projection_head(text_features)
       text_features /= text_features.norm(dim=-1, keepdim=True)
     return text_features.detach()
 
@@ -378,6 +385,8 @@ class RADSegEncoder(ImageSemSegEncoder):
     features = features.permute(0, 2, 3, 1).reshape(B, -1, C)
     with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
       out = self.lang_adaptor.head_mlp(features)
+      if self.use_text_projection_head:
+        out = self.text_projection_head(out)
     return out.permute(0, 2, 1).reshape(B, -1, H, W)
 
   def _get_sam_spatial_features(self, features: torch.FloatTensor):
@@ -531,6 +540,8 @@ class RADSegEncoder(ImageSemSegEncoder):
       out = self.model(rgb_image).features
       if not self.return_radio_features:
         out = self.lang_adaptor.head_mlp(out)
+        if self.use_text_projection_head:
+          out = self.text_projection_head(out)
     return out.permute(0, 2, 1).reshape(B, -1, H_, W_)
 
   def _sliding_inference(self, img, stride=224, crop_size=336):

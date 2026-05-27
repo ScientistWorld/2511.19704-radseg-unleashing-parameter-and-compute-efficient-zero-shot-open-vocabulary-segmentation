@@ -78,6 +78,7 @@ def main() -> None:
         slide_stride=224,
         prompt_denoising_thresh=0.0,
         prediction_thresh=0.0,
+        use_text_projection_head=False,
         amp=True,
     )
     radio_preprocessor = model.model.make_preprocessor_external()

@@ -13,8 +13,11 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_projection_head.py \
-  --max-images 8 \
-  --shorter-side 448 \
-  --preprocess-mode mmseg_rgb \
-  --output scoring/radseg_projection_head_probe.json
+MAX_IMAGES=40 \
+SHORTER_SIDE=448 \
+PREPROCESS_MODE=mmseg_rgb \
+PROMPT_DENOISING_THRESH=0.0 \
+AMP=1 \
+bash scripts/method.sh
+
+python3 validate.py --compare

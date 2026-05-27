@@ -134,5 +134,9 @@
 - Completed a summary/dense text-retrieval probe after splitting RADIO's concatenated summary into adaptor-sized token slices.
 - Retrieval remained weak even before segmentation post-processing, so the next probe checks whether SigLIP2's preserved final projection head should be applied to both image and text embeddings.
 
+### [2026-05-27 23:31] - method_runs
+- The projection-head probe completed: hidden-space scoring remained near zero, while applying SigLIP2's preserved final projection head to both image and text embeddings improved the tiny slice to 0.258 mIoU.
+- Patched the main RADSeg path to compare dense image features and prompt embeddings in that projected SigLIP2 space, then submitting a 40-image COCO-Stuff method/evaluation run.
+
 ## Stop Justification
 - Not stopped.
