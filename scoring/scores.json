@@ -3,7 +3,7 @@
     "coco_stuff_ovss": {
       "results": {
         "radseg": {
-          "miou": 0.0,
+          "miou": 0.07631775717781043,
           "param_count_M": 105.0,
           "vision_models": 1
         }
