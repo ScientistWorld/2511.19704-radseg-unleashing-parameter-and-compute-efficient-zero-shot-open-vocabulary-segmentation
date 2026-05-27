@@ -20,6 +20,7 @@ MAX_IMAGES="${MAX_IMAGES:-40}"
 BENCHMARK="${BENCHMARK:-coco_stuff}"
 SHORTER_SIDE="${SHORTER_SIDE:-448}"
 PROMPT_DENOISING_THRESH="${PROMPT_DENOISING_THRESH:-0.0}"
+PREPROCESS_MODE="${PREPROCESS_MODE:-mmseg_rgb}"
 AMP="${AMP:-0}"
 
 if [ "$BENCHMARK" = "coco_stuff" ]; then
@@ -31,6 +32,7 @@ if [ "$BENCHMARK" = "coco_stuff" ]; then
     --max-images "$MAX_IMAGES" \
     --shorter-side "$SHORTER_SIDE" \
     --prompt-denoising-thresh "$PROMPT_DENOISING_THRESH" \
+    --preprocess-mode "$PREPROCESS_MODE" \
     "${EXTRA_ARGS[@]}"
   bash scripts/evaluate.sh outputs/radseg_coco_stuff
 elif [ "$BENCHMARK" = "coco_objects" ]; then

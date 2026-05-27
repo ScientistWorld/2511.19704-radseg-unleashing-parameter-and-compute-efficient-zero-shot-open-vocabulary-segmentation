@@ -10,28 +10,19 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from PIL import Image
-from torchvision import transforms as T
 from tqdm import tqdm
 
 sys.path.insert(0, "/home/user")
 sys.path.insert(0, "/home/user/method/RADSeg-upstream")
 
 from data.coco_stuff_semseg import load_labels, select_samples
+from method.radseg_preprocess import pil_to_rgb255, preprocess_radseg_image, resize_shorter_side
 from radseg.radseg import RADSegEncoder
 
 
 def jsonable_settings(args: argparse.Namespace) -> dict:
     return {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
-
-
-def resize_shorter_side(img: torch.Tensor, shorter_side: int) -> torch.Tensor:
-    _, _, h, w = img.shape
-    scale = shorter_side / min(h, w)
-    new_h = max(16, (int(round(h * scale)) // 16) * 16)
-    new_w = max(16, (int(round(w * scale)) // 16) * 16)
-    return F.interpolate(img, size=(new_h, new_w), mode="bilinear", align_corners=False)
 
 
 def main() -> None:
@@ -48,6 +39,12 @@ def main() -> None:
     parser.add_argument("--scra-scaling", type=float, default=10.0)
     parser.add_argument("--scga-scaling", type=float, default=10.0)
     parser.add_argument("--prompt-denoising-thresh", type=float, default=0.5)
+    parser.add_argument(
+        "--preprocess-mode",
+        choices=("mmseg_rgb", "mmseg_bgr", "radio_external"),
+        default="mmseg_rgb",
+        help="Image normalization path. mmseg_* disables RADIO preprocessing like the released RADSeg MMSeg wrapper.",
+    )
     parser.add_argument("--amp", action="store_true")
     args = parser.parse_args()
 
@@ -78,9 +75,8 @@ def main() -> None:
         amp=args.amp,
     )
     # Match the released MMSeg wrapper: preprocessing is handled outside RADIO.
-    preprocessor = model.model.make_preprocessor_external()
+    radio_preprocessor = model.model.make_preprocessor_external()
 
-    tfm = T.ToTensor()
     manifest = {
         "method": "radseg",
         "experiment": "coco_stuff_ovss",
@@ -94,9 +90,9 @@ def main() -> None:
         for sample in tqdm(samples, desc="RADSeg COCO-Stuff inference"):
             image_path = args.coco_root / "val2017" / sample.file_name
             img = Image.open(image_path).convert("RGB")
-            x = tfm(img).unsqueeze(0).to(model.device)
+            x = pil_to_rgb255(img, model.device)
             x = resize_shorter_side(x, args.shorter_side)
-            x = preprocessor(x)
+            x = preprocess_radseg_image(x, args.preprocess_mode, radio_preprocessor)
             _, pred = model.encode_image_to_feat_map(
                 x, orig_img_size=(sample.height, sample.width), return_preds=True, ignore_label=False
             )

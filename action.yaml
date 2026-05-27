@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: method_runs
-notes: "Rescore existing COCO-Stuff RADSeg artifacts with the corrected OpenMMLab train-id mapping."
+notes: "Run a tiny RADSeg preprocessing sweep to match the released MMSeg image conditioner before rerunning COCO-Stuff."

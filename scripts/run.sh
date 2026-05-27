@@ -13,12 +13,8 @@ set -e
 
 cd /home/user
 
-python3 eval/coco_stuff_mapping_sweep.py \
-  --run-dir outputs/radseg_coco_stuff \
-  --output scoring/coco_stuff_mapping_sweep.json
-
-bash scripts/evaluate.sh outputs/radseg_coco_stuff
-
-python3 eval/diagnose_coco_stuff.py \
-  --run-dir outputs/radseg_coco_stuff \
-  --output scoring/coco_stuff_diagnostics.json
+python3 method/probe_radseg_preprocess.py \
+  --max-images 12 \
+  --shorter-side 448 \
+  --prompt-denoising-thresh 0.0 \
+  --output scoring/radseg_preprocess_probe.json

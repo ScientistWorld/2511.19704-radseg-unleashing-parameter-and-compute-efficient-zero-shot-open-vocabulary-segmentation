@@ -95,5 +95,10 @@
 - The dense adaptor compatibility probe completed. The RADSeg head-projection path remained the best tested method path, while feature projection matched the paper's failed patch-token behavior.
 - The probe revealed that COCO-Stuff labels were decoded with the wrong source-id convention; patched the data loader to use the OpenMMLab COCO-Stuff164k train-id mapping and submitting a CPU rescore of the existing artifacts.
 
+### [2026-05-27 22:48] - method_runs
+- The CPU rescore with the OpenMMLab COCO-Stuff train-id decoder completed and improved the 80-image score only to 0.247 mIoU.
+- Keeping the milestone at `method_runs`; this remains too close to a trivial baseline and far below the paper's reference.
+- Patched the RADSeg runner to support the released MMSeg 0..255 normalization path and submitting a tiny preprocessing sweep to identify the correct image conditioner before rerunning the benchmark.
+
 ## Stop Justification
 - Not stopped.

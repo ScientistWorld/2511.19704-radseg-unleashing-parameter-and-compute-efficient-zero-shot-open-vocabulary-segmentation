@@ -16,24 +16,15 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from PIL import Image
-from torchvision import transforms as T
 from tqdm import tqdm
 
 sys.path.insert(0, "/home/user")
 sys.path.insert(0, "/home/user/method/RADSeg-upstream")
 
 from data.coco_stuff_semseg import IGNORE_LABEL, semantic_mask, select_samples, source_to_train_id, load_labels
+from method.radseg_preprocess import pil_to_rgb255, preprocess_radseg_image, resize_shorter_side
 from radseg.radseg import RADSegEncoder
-
-
-def resize_shorter_side(img: torch.Tensor, shorter_side: int) -> torch.Tensor:
-    _, _, h, w = img.shape
-    scale = shorter_side / min(h, w)
-    new_h = max(16, (int(round(h * scale)) // 16) * 16)
-    new_w = max(16, (int(round(w * scale)) // 16) * 16)
-    return F.interpolate(img, size=(new_h, new_w), mode="bilinear", align_corners=False)
 
 
 def summarize_predictions(preds: list[np.ndarray], gts: list[np.ndarray], labels: list[str], top_k: int = 8) -> dict:
@@ -131,19 +122,19 @@ def run_projection(
     coco_root: Path,
     stuff_root: Path,
     shorter_side: int,
+    preprocess_mode: str,
+    radio_preprocessor,
 ) -> dict:
     install_projection(model, projection)
-    preprocessor = model.model.make_preprocessor_external()
-    tfm = T.ToTensor()
     mapping = source_to_train_id(labels)
     preds: list[np.ndarray] = []
     gts: list[np.ndarray] = []
     for sample in tqdm(samples, desc=f"probe {projection}"):
         image_path = coco_root / "val2017" / sample.file_name
         with Image.open(image_path).convert("RGB") as img:
-            x = tfm(img).unsqueeze(0).to(model.device)
+            x = pil_to_rgb255(img, model.device)
         x = resize_shorter_side(x, shorter_side)
-        x = preprocessor(x)
+        x = preprocess_radseg_image(x, preprocess_mode, radio_preprocessor)
         with torch.inference_mode():
             _, pred = model.encode_image_to_feat_map(
                 x, orig_img_size=(sample.height, sample.width), return_preds=True, ignore_label=False
@@ -163,6 +154,11 @@ def main() -> None:
     parser.add_argument("--slide-crop", type=int, default=336)
     parser.add_argument("--slide-stride", type=int, default=224)
     parser.add_argument("--prompt-denoising-thresh", type=float, default=0.0)
+    parser.add_argument(
+        "--preprocess-mode",
+        choices=("mmseg_rgb", "mmseg_bgr", "radio_external"),
+        default="mmseg_rgb",
+    )
     parser.add_argument("--amp", action="store_true")
     args = parser.parse_args()
 
@@ -190,13 +186,23 @@ def main() -> None:
     results = {
         "max_images": len(samples),
         "shorter_side": args.shorter_side,
+        "preprocess_mode": args.preprocess_mode,
         "metadata": adaptor_metadata(model),
         "projections": {},
     }
+    radio_preprocessor = model.model.make_preprocessor_external()
     for projection in ("head_after_scga", "feat_after_scga", "head_before_scga"):
         try:
             results["projections"][projection] = run_projection(
-                model, projection, samples, labels, args.coco_root, args.stuff_root, args.shorter_side
+                model,
+                projection,
+                samples,
+                labels,
+                args.coco_root,
+                args.stuff_root,
+                args.shorter_side,
+                args.preprocess_mode,
+                radio_preprocessor,
             )
         except Exception as exc:  # noqa: BLE001 - keep all diagnostic failures in one artifact.
             results["projections"][projection] = {"error": repr(exc)}
