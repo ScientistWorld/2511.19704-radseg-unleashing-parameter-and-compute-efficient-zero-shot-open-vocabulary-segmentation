@@ -1,0 +1,244 @@
+{
+  "max_images": 8,
+  "shorter_side": 448,
+  "metadata": {
+    "radio_patch_size": 16,
+    "radio_embed_dim": 768,
+    "text_embedding_shape": [
+      171,
+      1152
+    ],
+    "text_embedding_dtype": "torch.float32",
+    "text_head_class": "Identity",
+    "head_mlp_output_shape": [
+      1,
+      4,
+      1152
+    ],
+    "head_mlp_output_dtype": "torch.float32",
+    "feat_mlp_output_shape": [
+      1,
+      4,
+      1152
+    ],
+    "feat_mlp_output_dtype": "torch.float32"
+  },
+  "projections": {
+    "head_after_scga": {
+      "miou": 0.25293809987719323,
+      "valid_classes": 75,
+      "top_predicted": [
+        {
+          "class": "toothbrush",
+          "pixels": 420732
+        },
+        {
+          "class": "broccoli",
+          "pixels": 386106
+        },
+        {
+          "class": "sportsball",
+          "pixels": 273751
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 209206
+        },
+        {
+          "class": "bird",
+          "pixels": 175155
+        },
+        {
+          "class": "fog",
+          "pixels": 113991
+        },
+        {
+          "class": "railroad",
+          "pixels": 83293
+        },
+        {
+          "class": "branch",
+          "pixels": 70507
+        }
+      ],
+      "top_ground_truth": [
+        {
+          "class": "elephant",
+          "pixels": 275827
+        },
+        {
+          "class": "scissors",
+          "pixels": 228646
+        },
+        {
+          "class": "skyscraper",
+          "pixels": 213773
+        },
+        {
+          "class": "towel",
+          "pixels": 188894
+        },
+        {
+          "class": "hill",
+          "pixels": 175494
+        },
+        {
+          "class": "furniture-other",
+          "pixels": 145385
+        },
+        {
+          "class": "wall-brick",
+          "pixels": 119669
+        },
+        {
+          "class": "desk-stuff",
+          "pixels": 103378
+        }
+      ]
+    },
+    "feat_after_scga": {
+      "miou": 0.0362601176296892,
+      "valid_classes": 78,
+      "top_predicted": [
+        {
+          "class": "ceiling-tile",
+          "pixels": 754436
+        },
+        {
+          "class": "stairs",
+          "pixels": 367512
+        },
+        {
+          "class": "fence",
+          "pixels": 228658
+        },
+        {
+          "class": "plant-other",
+          "pixels": 136819
+        },
+        {
+          "class": "structural-other",
+          "pixels": 94848
+        },
+        {
+          "class": "giraffe",
+          "pixels": 86753
+        },
+        {
+          "class": "tree",
+          "pixels": 78903
+        },
+        {
+          "class": "door-stuff",
+          "pixels": 69522
+        }
+      ],
+      "top_ground_truth": [
+        {
+          "class": "elephant",
+          "pixels": 275827
+        },
+        {
+          "class": "scissors",
+          "pixels": 228646
+        },
+        {
+          "class": "skyscraper",
+          "pixels": 213773
+        },
+        {
+          "class": "towel",
+          "pixels": 188894
+        },
+        {
+          "class": "hill",
+          "pixels": 175494
+        },
+        {
+          "class": "furniture-other",
+          "pixels": 145385
+        },
+        {
+          "class": "wall-brick",
+          "pixels": 119669
+        },
+        {
+          "class": "desk-stuff",
+          "pixels": 103378
+        }
+      ]
+    },
+    "head_before_scga": {
+      "miou": 0.00057060578183267,
+      "valid_classes": 63,
+      "top_predicted": [
+        {
+          "class": "broccoli",
+          "pixels": 477523
+        },
+        {
+          "class": "floor-tile",
+          "pixels": 348184
+        },
+        {
+          "class": "toothbrush",
+          "pixels": 339239
+        },
+        {
+          "class": "sportsball",
+          "pixels": 334976
+        },
+        {
+          "class": "bird",
+          "pixels": 184195
+        },
+        {
+          "class": "wall-concrete",
+          "pixels": 88474
+        },
+        {
+          "class": "railroad",
+          "pixels": 75453
+        },
+        {
+          "class": "branch",
+          "pixels": 69755
+        }
+      ],
+      "top_ground_truth": [
+        {
+          "class": "elephant",
+          "pixels": 275827
+        },
+        {
+          "class": "scissors",
+          "pixels": 228646
+        },
+        {
+          "class": "skyscraper",
+          "pixels": 213773
+        },
+        {
+          "class": "towel",
+          "pixels": 188894
+        },
+        {
+          "class": "hill",
+          "pixels": 175494
+        },
+        {
+          "class": "furniture-other",
+          "pixels": 145385
+        },
+        {
+          "class": "wall-brick",
+          "pixels": 119669
+        },
+        {
+          "class": "desk-stuff",
+          "pixels": 103378
+        }
+      ]
+    }
+  }
+}
