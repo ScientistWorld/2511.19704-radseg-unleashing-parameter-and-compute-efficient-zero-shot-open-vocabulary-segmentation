@@ -19,6 +19,13 @@ from .adaptor_generic import GenericAdaptor
 from .utils import rank_gate
 
 
+def _last_linear_out_features(module: nn.Module) -> int:
+    for child in reversed(list(module.modules())):
+        if isinstance(child, nn.Linear):
+            return child.out_features
+    raise ValueError(f"Unable to infer output dimension for {module.__class__.__name__}")
+
+
 _VERSION_MAP = {
     'siglip2-g-384': 'google/siglip2-giant-opt-patch16-384',
     'siglip2-so400m': 'google/siglip2-so400m-patch16-naflex',
@@ -40,6 +47,20 @@ class SigLIP2Adaptor(GenericAdaptor):
 
         self.tokenizer = SigLIP2WrappedTokenizer(proc)
         self.text_model = model.text_model
+        target_dim = _last_linear_out_features(self.head_mlp)
+        text_head = getattr(self.text_model, "head", None)
+        if (
+            isinstance(text_head, nn.Linear)
+            and text_head.out_features != target_dim
+            and text_head.in_features == target_dim
+        ):
+            # RADIOv3-b's SigLIP2 dense adaptor is trained against the
+            # text-transformer hidden space, while newer Transformers releases
+            # expose the checkpoint's final 1536-D SigLIP projection as
+            # pooler_output. Replacing the head with identity recovers the
+            # pre-projection embedding without changing tokenization or the
+            # transformer computation.
+            self.text_model.head = nn.Identity()
 
         del model
 

@@ -45,5 +45,9 @@
 - The run failed when comparing image and text embeddings because dense patch features were passed through the RADIO summary projection instead of the dense feature projection.
 - Patched spatial language alignment to use the RADIO SigLIP2 adaptor's `feat_mlp`, preserving the paper's dense language-aligned feature computation.
 
+### [2026-05-27 21:46] - none
+- Seventh smoke job still failed at image/text cosine comparison, showing the RADIO dense SigLIP2 feature projection is 1152-D while the loaded HF SigLIP2 pooler is 1536-D.
+- Patched the RADIO SigLIP2 adaptor to infer the RADIO target dimension and bypass the HF final text projection when it disagrees, yielding the pre-projection SigLIP2 text embedding space expected by the RADIO checkpoint.
+
 ## Stop Justification
 - Not stopped.

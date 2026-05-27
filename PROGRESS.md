@@ -14,7 +14,7 @@ The evaluator successfully scored the simple majority baseline on the 12-image s
 
 - Majority-person baseline: 0.62 mIoU, 0 parameters, 0 vision models
 
-No RADSeg score is available yet. The next submitted job will retry RADSeg after fixing dense feature projection into the SigLIP2 space.
+No RADSeg score is available yet. The next submitted job will retry RADSeg after aligning SigLIP2 text embeddings to the RADIO adaptor space.
 
 Reference paper numbers used for comparison are the closest reported COCO-Stuff mid-resolution 2D results:
 
@@ -39,6 +39,7 @@ Reference paper numbers used for comparison are the closest reported COCO-Stuff 
 - Job `7254cfee-1df` got further: Transformers loaded the SigLIP2 checkpoint shards, then failed because `transformers==4.49.0` instantiated the SigLIP text projection head as 1152-dimensional while the downloaded SigLIP2 giant checkpoint stores a 1536-dimensional projection. `environment/setup.sh` now uses `transformers==4.52.4` and constrains `huggingface-hub` below 1.0 so the job can load the checkpoint without falling onto the incompatible 5.x dependency stack.
 - Job `d3a13281-61d` confirmed the dependency fix: SigLIP2 loaded and RADSeg reached text prompt embedding. The run then exhausted GPU memory while encoding prompt templates because the released `encode_labels` path retained autograd graphs for each label. The local RADSeg copy now wraps prompt encoding in `torch.inference_mode()` and detaches cached text embeddings.
 - Job `bff479c1-795` confirmed the prompt-cache fix and reached first-image inference. It then failed because dense RADIO patch features were projected with the language adaptor's summary head, yielding 1152-D image features against 1536-D SigLIP2 text embeddings. RADSeg's spatial language-alignment path now uses the adaptor's dense feature projection (`feat_mlp`) instead.
+- Job `23280370-bbc` showed that RADIO's dense SigLIP2 feature projection still produces 1152-D embeddings, while the Transformers SigLIP2 text model returns the checkpoint's final 1536-D projection. The local RADIO SigLIP2 adaptor now infers the RADIO adaptor target dimension and replaces the HF text head with identity when needed, recovering pre-projection 1152-D text embeddings for cosine comparison.
 
 ## Deviations from Paper
 

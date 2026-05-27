@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry the 12-image RADSeg smoke test after using RADIO's dense SigLIP2 feature projection."
+notes: "Retry the 12-image RADSeg smoke test after aligning SigLIP2 text embeddings to RADIO's 1152-D adaptor space."
