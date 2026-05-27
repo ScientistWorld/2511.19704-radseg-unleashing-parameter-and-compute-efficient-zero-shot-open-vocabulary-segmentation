@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: true
-milestone: core_claim
-notes: "Test the paper-default prompt denoising threshold on the 40-image COCO-Stuff slice after the SigLIP2-SO400M fix."
+test: false
+milestone: core_claim_plus
+notes: "Scale the corrected paper-default RADSeg COCO-Stuff run from 40 to 160 validation images."

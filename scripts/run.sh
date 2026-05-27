@@ -13,7 +13,7 @@ set -e
 
 cd /home/user
 
-export MAX_IMAGES=40
+export MAX_IMAGES=160
 export SHORTER_SIDE=448
 export PREPROCESS_MODE=mmseg_rgb
 export PROMPT_DENOISING_THRESH=0.5

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -156,6 +156,11 @@
 - The checkpoint-matched SigLIP2-SO400M run completed on a 40-image COCO-Stuff mid-resolution slice.
 - RADSeg reached 22.67 mIoU while preserving the paper's efficiency constraints: 105M parameters and one vision model, compared with the paper's 30.76 mIoU reference and Trident's 264M/three-vision-model baseline.
 - This supports the central claim that RADIO's single-backbone language-aligned dense features can perform training-free OVSS with far fewer vision models. The next run retries the paper's default prompt-denoising threshold with the corrected text backbone.
+
+### [2026-05-28 00:04] - core_claim_plus
+- The paper-default prompt-denoising threshold completed successfully on the same 40-image COCO-Stuff mid-resolution slice.
+- RADSeg improved from 22.67 to 24.69 mIoU while keeping the same 105M-parameter, one-vision-model constraint.
+- This extends the core claim to the released default prompt-denoising configuration. The next run scales the corrected default setup to a larger COCO-Stuff slice.
 
 ## Stop Justification
 - Not stopped.
