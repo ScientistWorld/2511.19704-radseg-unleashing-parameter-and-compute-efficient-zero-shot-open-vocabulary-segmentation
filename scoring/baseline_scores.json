@@ -1,9 +1,9 @@
 {
   "experiments": {
-    "coco_objects_ovss": {
+    "coco_stuff_ovss": {
       "results": {
-        "majority_person": {
-          "miou": 1.9839857651245554,
+        "constant_person": {
+          "miou": 0.0,
           "param_count_M": 0.0,
           "vision_models": 0
         }
