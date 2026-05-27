@@ -13,8 +13,5 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_decode_modes.py \
-  --max-images 16 \
-  --shorter-side 448 \
-  --preprocess-mode mmseg_rgb \
-  --output scoring/radseg_decode_modes_probe.json
+python3 method/probe_radio_adaptor_metadata.py \
+  --output scoring/radio_adaptor_metadata.json

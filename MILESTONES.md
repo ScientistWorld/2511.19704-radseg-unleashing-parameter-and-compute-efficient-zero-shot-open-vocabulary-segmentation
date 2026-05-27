@@ -142,5 +142,10 @@
 - The 40-image method/evaluation run after the projection fix completed, but scored only 0.013 mIoU.
 - Added a decode-mode probe to compare softmax/raw-cosine scores and bilinear/nearest upsampling while holding the projected RADSeg feature path fixed.
 
+### [2026-05-27 23:43] - method_runs
+- The decode-mode probe completed. All four decode variants remained near-zero, with best mIoU only 0.033 on the tiny slice.
+- This rules out the final segmentation decode as the main cause of class collapse.
+- Added a CPU-only RADIO checkpoint metadata probe to inspect the teacher/adaptor names, types, and projection shapes expected by the downloaded C-RADIOv3 checkpoint.
+
 ## Stop Justification
 - Not stopped.
