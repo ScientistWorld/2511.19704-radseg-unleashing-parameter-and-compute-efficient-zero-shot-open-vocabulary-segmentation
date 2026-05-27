@@ -110,5 +110,10 @@
 - Patched the probe to derive an attention mask from padded `input_ids` when necessary and to flush partial results after every variant.
 - Resubmitting the diagnostic without changing the milestone.
 
+### [2026-05-27 23:04] - method_runs
+- The completed text-pooling probe showed all tested SigLIP2 pooling variants remain near-zero mIoU, so pooling is not the cause of class collapse.
+- Added a prompt-alias diagnostic that preserves RADSeg's image path while testing whether compact COCO-Stuff class names are the failing interface to the text encoder.
+- Submitting the alias prompt probe; the milestone remains `method_runs`.
+
 ## Stop Justification
 - Not stopped.

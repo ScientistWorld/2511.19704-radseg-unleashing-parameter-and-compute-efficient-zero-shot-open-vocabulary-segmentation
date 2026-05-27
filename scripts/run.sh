@@ -13,9 +13,10 @@ set -e
 
 cd /home/user
 
-python3 method/probe_radseg_text_pooling.py \
+python3 method/probe_radseg_alias_prompts.py \
   --max-images 12 \
   --shorter-side 448 \
   --prompt-denoising-thresh 0.0 \
   --preprocess-mode radio_external \
-  --output scoring/radseg_text_pooling_probe.json
+  --aggregation max \
+  --output scoring/radseg_alias_prompt_probe.json
