@@ -138,5 +138,9 @@
 - The projection-head probe completed: hidden-space scoring remained near zero, while applying SigLIP2's preserved final projection head to both image and text embeddings improved the tiny slice to 0.258 mIoU.
 - Patched the main RADSeg path to compare dense image features and prompt embeddings in that projected SigLIP2 space, then submitting a 40-image COCO-Stuff method/evaluation run.
 
+### [2026-05-27 23:37] - method_runs
+- The 40-image method/evaluation run after the projection fix completed, but scored only 0.013 mIoU.
+- Added a decode-mode probe to compare softmax/raw-cosine scores and bilinear/nearest upsampling while holding the projected RADSeg feature path fixed.
+
 ## Stop Justification
 - Not stopped.

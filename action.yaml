@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: "Rerun the standard COCO-Stuff RADSeg method/evaluation path after applying the SigLIP2 final projection head symmetrically to image and text embeddings."
+notes: "Probe RADSeg decode modes after the projection fix: softmax versus raw cosine scoring and bilinear-score versus nearest-label upsampling."
