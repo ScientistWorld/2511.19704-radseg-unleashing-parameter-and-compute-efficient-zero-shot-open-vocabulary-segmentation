@@ -49,5 +49,10 @@
 - Seventh smoke job still failed at image/text cosine comparison, showing the RADIO dense SigLIP2 feature projection is 1152-D while the loaded HF SigLIP2 pooler is 1536-D.
 - Patched the RADIO SigLIP2 adaptor to infer the RADIO target dimension and bypass the HF final text projection when it disagrees, yielding the pre-projection SigLIP2 text embedding space expected by the RADIO checkpoint.
 
+### [2026-05-27 21:49] - none
+- Eighth smoke job reached cosine scoring with matched 1152-D image and text embeddings.
+- The run failed on a float16/float32 matrix multiplication mismatch between image features and cached text embeddings.
+- Patched the cosine helper to promote both operands to a common floating dtype before computing similarities.
+
 ## Stop Justification
 - Not stopped.

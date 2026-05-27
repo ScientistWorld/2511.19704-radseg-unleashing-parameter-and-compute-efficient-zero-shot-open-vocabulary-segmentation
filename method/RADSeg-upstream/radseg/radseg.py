@@ -58,6 +58,9 @@ def compute_cos_sim(vec1: torch.FloatTensor,
         raise ValueError(f"vec1 feature dimension '{C1}' does not match vec2"
                         f"feature dimension '{C2}'")
     C = C1
+    common_dtype = torch.promote_types(vec1.dtype, vec2.dtype)
+    vec1 = vec1.to(dtype=common_dtype)
+    vec2 = vec2.to(dtype=common_dtype)
 
     vec1 = vec1 / vec1.norm(dim = -1, keepdim = True)
     vec1 = vec1.reshape(1, N, 1, C)
