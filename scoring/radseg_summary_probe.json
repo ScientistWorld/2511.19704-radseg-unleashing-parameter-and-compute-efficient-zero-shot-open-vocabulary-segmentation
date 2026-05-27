@@ -1,0 +1,2198 @@
+{
+  "max_images": 24,
+  "shorter_side": 448,
+  "preprocess_mode": "radio_external",
+  "top_k": 10,
+  "variants": {
+    "dense_mean": {
+      "hit_rate": {
+        "hit@1": 0.0,
+        "hit@5": 0.08333333333333333,
+        "hit@10": 0.2916666666666667
+      },
+      "median_best_present_rank": 15.0
+    },
+    "summary_token_0": {
+      "hit_rate": {
+        "hit@1": 0.041666666666666664,
+        "hit@5": 0.125,
+        "hit@10": 0.375
+      },
+      "median_best_present_rank": 23.5
+    },
+    "summary_token_1": {
+      "hit_rate": {
+        "hit@1": 0.0,
+        "hit@5": 0.125,
+        "hit@10": 0.2916666666666667
+      },
+      "median_best_present_rank": 21.0
+    },
+    "summary_token_2": {
+      "hit_rate": {
+        "hit@1": 0.0,
+        "hit@5": 0.16666666666666666,
+        "hit@10": 0.20833333333333334
+      },
+      "median_best_present_rank": 17.5
+    },
+    "summary_token_mean": {
+      "hit_rate": {
+        "hit@1": 0.041666666666666664,
+        "hit@5": 0.08333333333333333,
+        "hit@10": 0.3333333333333333
+      },
+      "median_best_present_rank": 24.0
+    }
+  },
+  "records": [
+    {
+      "image_id": 139,
+      "present_labels": [
+        "person",
+        "chair",
+        "pottedplant",
+        "diningtable",
+        "tv",
+        "microwave",
+        "refrigerator",
+        "book",
+        "clock",
+        "vase",
+        "cabinet",
+        "ceiling-other",
+        "clothes",
+        "floor-wood",
+        "flower",
+        "furniture-other",
+        "light",
+        "metal",
+        "plant-other",
+        "rug"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "dirt",
+            "sportsball",
+            "pavement",
+            "moss",
+            "floor-tile",
+            "grass",
+            "floor-marble",
+            "pottedplant",
+            "baseballglove",
+            "leaves"
+          ],
+          "best_present_rank": 8
+        },
+        "summary_token_1": {
+          "top": [
+            "dirt",
+            "sportsball",
+            "pavement",
+            "baseballglove",
+            "moss",
+            "floor-marble",
+            "floor-tile",
+            "grass",
+            "floor-stone",
+            "apple"
+          ],
+          "best_present_rank": 11
+        },
+        "summary_token_2": {
+          "top": [
+            "sportsball",
+            "floor-tile",
+            "orange",
+            "baseballglove",
+            "apple",
+            "pavement",
+            "dirt",
+            "moss",
+            "floor-marble",
+            "solid-other"
+          ],
+          "best_present_rank": 16
+        },
+        "summary_token_mean": {
+          "top": [
+            "sportsball",
+            "dirt",
+            "pavement",
+            "floor-tile",
+            "moss",
+            "baseballglove",
+            "floor-marble",
+            "grass",
+            "floor-stone",
+            "pottedplant"
+          ],
+          "best_present_rank": 10
+        },
+        "dense_mean": {
+          "top": [
+            "sportsball",
+            "moss",
+            "dirt",
+            "apple",
+            "floor-tile",
+            "pottedplant",
+            "wall-brick",
+            "orange",
+            "bush",
+            "fog"
+          ],
+          "best_present_rank": 6
+        }
+      }
+    },
+    {
+      "image_id": 285,
+      "present_labels": [
+        "bear",
+        "grass"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "elephant",
+            "mouse",
+            "moss",
+            "bird",
+            "broccoli",
+            "fog",
+            "floor-tile",
+            "sheep",
+            "airplane",
+            "pottedplant"
+          ],
+          "best_present_rank": 35
+        },
+        "summary_token_1": {
+          "top": [
+            "mouse",
+            "elephant",
+            "moss",
+            "bird",
+            "broccoli",
+            "sheep",
+            "floor-tile",
+            "fog",
+            "airplane",
+            "toothbrush"
+          ],
+          "best_present_rank": 38
+        },
+        "summary_token_2": {
+          "top": [
+            "moss",
+            "bird",
+            "floor-tile",
+            "broccoli",
+            "mouse",
+            "dirt",
+            "elephant",
+            "floor-marble",
+            "mud",
+            "solid-other"
+          ],
+          "best_present_rank": 46
+        },
+        "summary_token_mean": {
+          "top": [
+            "moss",
+            "mouse",
+            "elephant",
+            "bird",
+            "broccoli",
+            "floor-tile",
+            "fog",
+            "dirt",
+            "airplane",
+            "pottedplant"
+          ],
+          "best_present_rank": 32
+        },
+        "dense_mean": {
+          "top": [
+            "broccoli",
+            "elephant",
+            "toothbrush",
+            "fog",
+            "moss",
+            "bird",
+            "airplane",
+            "mouse",
+            "floor-tile",
+            "solid-other"
+          ],
+          "best_present_rank": 14
+        }
+      }
+    },
+    {
+      "image_id": 632,
+      "present_labels": [
+        "chair",
+        "pottedplant",
+        "bed",
+        "book",
+        "blanket",
+        "house",
+        "leaves"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "tie",
+            "floor-tile",
+            "wall-brick",
+            "wall-concrete",
+            "pavement",
+            "floor-stone",
+            "wall-tile",
+            "wall-other",
+            "floor-marble",
+            "sportsball"
+          ],
+          "best_present_rank": 24
+        },
+        "summary_token_1": {
+          "top": [
+            "tie",
+            "floor-tile",
+            "wall-brick",
+            "pavement",
+            "wall-concrete",
+            "floor-stone",
+            "wall-tile",
+            "wall-other",
+            "floor-marble",
+            "sportsball"
+          ],
+          "best_present_rank": 32
+        },
+        "summary_token_2": {
+          "top": [
+            "floor-tile",
+            "tie",
+            "wall-concrete",
+            "orange",
+            "wall-other",
+            "solid-other",
+            "wall-tile",
+            "pavement",
+            "wall-brick",
+            "sportsball"
+          ],
+          "best_present_rank": 39
+        },
+        "summary_token_mean": {
+          "top": [
+            "tie",
+            "floor-tile",
+            "wall-concrete",
+            "wall-brick",
+            "pavement",
+            "wall-tile",
+            "floor-stone",
+            "wall-other",
+            "wall-stone",
+            "sportsball"
+          ],
+          "best_present_rank": 26
+        },
+        "dense_mean": {
+          "top": [
+            "sportsball",
+            "floor-tile",
+            "toothbrush",
+            "wall-brick",
+            "tie",
+            "wall-other",
+            "dirt",
+            "orange",
+            "wall-tile",
+            "moss"
+          ],
+          "best_present_rank": 50
+        }
+      }
+    },
+    {
+      "image_id": 724,
+      "present_labels": [
+        "car",
+        "truck",
+        "stopsign",
+        "bush",
+        "dirt",
+        "road",
+        "sky-other"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "broccoli",
+            "pottedplant",
+            "flower",
+            "banana",
+            "sheep",
+            "floor-tile",
+            "bush",
+            "fog",
+            "branch",
+            "apple"
+          ],
+          "best_present_rank": 7
+        },
+        "summary_token_1": {
+          "top": [
+            "broccoli",
+            "flower",
+            "banana",
+            "fog",
+            "sheep",
+            "pottedplant",
+            "apple",
+            "floor-tile",
+            "sportsball",
+            "bush"
+          ],
+          "best_present_rank": 10
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "broccoli",
+            "floor-tile",
+            "banana",
+            "flower",
+            "branch",
+            "apple",
+            "wall-tile",
+            "fog",
+            "bird"
+          ],
+          "best_present_rank": 18
+        },
+        "summary_token_mean": {
+          "top": [
+            "broccoli",
+            "flower",
+            "banana",
+            "pottedplant",
+            "floor-tile",
+            "toothbrush",
+            "fog",
+            "branch",
+            "apple",
+            "sheep"
+          ],
+          "best_present_rank": 11
+        },
+        "dense_mean": {
+          "top": [
+            "broccoli",
+            "toothbrush",
+            "vegetable",
+            "fog",
+            "moss",
+            "sportsball",
+            "floor-tile",
+            "flower",
+            "dirt",
+            "apple"
+          ],
+          "best_present_rank": 9
+        }
+      }
+    },
+    {
+      "image_id": 776,
+      "present_labels": [
+        "bed",
+        "teddybear",
+        "textile-other"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "wall-concrete",
+            "pavement",
+            "dirt",
+            "moss",
+            "broccoli",
+            "toothbrush",
+            "wall-brick",
+            "pottedplant",
+            "banana",
+            "floor-tile"
+          ],
+          "best_present_rank": 37
+        },
+        "summary_token_1": {
+          "top": [
+            "wall-concrete",
+            "pavement",
+            "toothbrush",
+            "dirt",
+            "moss",
+            "broccoli",
+            "banana",
+            "wall-brick",
+            "railroad",
+            "pottedplant"
+          ],
+          "best_present_rank": 37
+        },
+        "summary_token_2": {
+          "top": [
+            "moss",
+            "broccoli",
+            "wall-concrete",
+            "pavement",
+            "toothbrush",
+            "roof",
+            "floor-tile",
+            "railroad",
+            "pottedplant",
+            "dirt"
+          ],
+          "best_present_rank": 60
+        },
+        "summary_token_mean": {
+          "top": [
+            "pavement",
+            "wall-concrete",
+            "moss",
+            "broccoli",
+            "toothbrush",
+            "dirt",
+            "banana",
+            "pottedplant",
+            "railroad",
+            "floor-tile"
+          ],
+          "best_present_rank": 39
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "moss",
+            "broccoli",
+            "dirt",
+            "banana",
+            "leaves",
+            "branch",
+            "elephant",
+            "wall-concrete",
+            "solid-other"
+          ],
+          "best_present_rank": 54
+        }
+      }
+    },
+    {
+      "image_id": 785,
+      "present_labels": [
+        "person",
+        "skis",
+        "fog",
+        "snow"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "bird",
+            "toothbrush",
+            "tie",
+            "floor-stone",
+            "floor-tile",
+            "solid-other",
+            "flower",
+            "mud",
+            "moss",
+            "bush"
+          ],
+          "best_present_rank": 29
+        },
+        "summary_token_1": {
+          "top": [
+            "bird",
+            "toothbrush",
+            "tie",
+            "flower",
+            "floor-tile",
+            "floor-stone",
+            "banana",
+            "solid-other",
+            "mud",
+            "moss"
+          ],
+          "best_present_rank": 24
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "bird",
+            "floor-tile",
+            "floor-stone",
+            "wall-brick",
+            "solid-other",
+            "banana",
+            "wall-concrete",
+            "pavement",
+            "moss"
+          ],
+          "best_present_rank": 33
+        },
+        "summary_token_mean": {
+          "top": [
+            "bird",
+            "toothbrush",
+            "floor-tile",
+            "floor-stone",
+            "tie",
+            "flower",
+            "solid-other",
+            "banana",
+            "moss",
+            "wall-brick"
+          ],
+          "best_present_rank": 27
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "bird",
+            "broccoli",
+            "solid-other",
+            "moss",
+            "floor-tile",
+            "orange",
+            "vegetable",
+            "wall-brick",
+            "bush"
+          ],
+          "best_present_rank": 16
+        }
+      }
+    },
+    {
+      "image_id": 802,
+      "present_labels": [
+        "oven",
+        "refrigerator",
+        "cabinet",
+        "ceiling-other",
+        "floor-tile",
+        "furniture-other",
+        "wall-concrete",
+        "wall-other"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "tie",
+            "toothbrush",
+            "fog",
+            "railroad",
+            "airplane",
+            "truck",
+            "wall-brick",
+            "baseballbat",
+            "playingfield",
+            "branch"
+          ],
+          "best_present_rank": 14
+        },
+        "summary_token_1": {
+          "top": [
+            "tie",
+            "toothbrush",
+            "fog",
+            "baseballbat",
+            "airplane",
+            "truck",
+            "playingfield",
+            "railroad",
+            "bus",
+            "branch"
+          ],
+          "best_present_rank": 15
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "bus",
+            "fog",
+            "airplane",
+            "truck",
+            "tie",
+            "branch",
+            "orange",
+            "railroad",
+            "ceiling-tile"
+          ],
+          "best_present_rank": 11
+        },
+        "summary_token_mean": {
+          "top": [
+            "toothbrush",
+            "tie",
+            "fog",
+            "airplane",
+            "truck",
+            "bus",
+            "baseballbat",
+            "playingfield",
+            "railroad",
+            "branch"
+          ],
+          "best_present_rank": 16
+        },
+        "dense_mean": {
+          "top": [
+            "fog",
+            "railroad",
+            "dirt",
+            "toothbrush",
+            "tie",
+            "airplane",
+            "branch",
+            "sportsball",
+            "truck",
+            "solid-other"
+          ],
+          "best_present_rank": 11
+        }
+      }
+    },
+    {
+      "image_id": 872,
+      "present_labels": [
+        "person",
+        "baseballglove",
+        "grass",
+        "playingfield",
+        "tree",
+        "wood"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "sportsball",
+            "toothbrush",
+            "floor-tile",
+            "wall-brick",
+            "banana",
+            "baseballbat",
+            "wall-tile",
+            "baseballglove",
+            "pottedplant",
+            "elephant"
+          ],
+          "best_present_rank": 8
+        },
+        "summary_token_1": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "floor-tile",
+            "baseballbat",
+            "banana",
+            "wall-brick",
+            "baseballglove",
+            "pottedplant",
+            "wall-tile",
+            "elephant"
+          ],
+          "best_present_rank": 7
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "banana",
+            "baseballglove",
+            "elephant",
+            "baseballbat",
+            "wall-tile",
+            "wall-brick",
+            "broccoli",
+            "floor-tile"
+          ],
+          "best_present_rank": 4
+        },
+        "summary_token_mean": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "banana",
+            "wall-brick",
+            "baseballbat",
+            "floor-tile",
+            "baseballglove",
+            "wall-tile",
+            "pottedplant",
+            "elephant"
+          ],
+          "best_present_rank": 7
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "broccoli",
+            "floor-tile",
+            "wall-tile",
+            "vegetable",
+            "baseballbat",
+            "orange",
+            "wall-brick",
+            "fog"
+          ],
+          "best_present_rank": 12
+        }
+      }
+    },
+    {
+      "image_id": 885,
+      "present_labels": [
+        "person",
+        "tennisracket",
+        "clothes",
+        "floor-other",
+        "wall-other"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "broccoli",
+            "vegetable",
+            "sportsball",
+            "fog",
+            "leaves",
+            "bush",
+            "tie",
+            "pillow",
+            "mountain",
+            "wall-brick"
+          ],
+          "best_present_rank": 19
+        },
+        "summary_token_1": {
+          "top": [
+            "sportsball",
+            "fog",
+            "broccoli",
+            "leaves",
+            "tie",
+            "vegetable",
+            "toothbrush",
+            "bush",
+            "mountain",
+            "pillow"
+          ],
+          "best_present_rank": 18
+        },
+        "summary_token_2": {
+          "top": [
+            "broccoli",
+            "sportsball",
+            "fog",
+            "bush",
+            "tie",
+            "orange",
+            "apple",
+            "branch",
+            "floor-tile",
+            "vegetable"
+          ],
+          "best_present_rank": 17
+        },
+        "summary_token_mean": {
+          "top": [
+            "broccoli",
+            "fog",
+            "sportsball",
+            "vegetable",
+            "leaves",
+            "bush",
+            "tie",
+            "wall-brick",
+            "mountain",
+            "apple"
+          ],
+          "best_present_rank": 17
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "fog",
+            "broccoli",
+            "vegetable",
+            "dirt",
+            "orange",
+            "tie",
+            "mountain",
+            "apple"
+          ],
+          "best_present_rank": 14
+        }
+      }
+    },
+    {
+      "image_id": 1000,
+      "present_labels": [
+        "person",
+        "backpack",
+        "handbag",
+        "tennisracket",
+        "bush",
+        "cage",
+        "clothes",
+        "dirt",
+        "net",
+        "playingfield",
+        "tree",
+        "wall-brick",
+        "wall-other"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "bush",
+            "grass",
+            "leaves",
+            "fog",
+            "floor-tile",
+            "wood",
+            "floor-stone",
+            "pavement",
+            "mud",
+            "moss"
+          ],
+          "best_present_rank": 1
+        },
+        "summary_token_1": {
+          "top": [
+            "grass",
+            "bush",
+            "leaves",
+            "floor-tile",
+            "fog",
+            "wood",
+            "floor-stone",
+            "pavement",
+            "floor-marble",
+            "banana"
+          ],
+          "best_present_rank": 2
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "wall-brick",
+            "banana",
+            "moss",
+            "floor-stone",
+            "fog",
+            "bush",
+            "wood",
+            "tie"
+          ],
+          "best_present_rank": 3
+        },
+        "summary_token_mean": {
+          "top": [
+            "bush",
+            "leaves",
+            "floor-tile",
+            "grass",
+            "floor-stone",
+            "fog",
+            "wood",
+            "toothbrush",
+            "pavement",
+            "moss"
+          ],
+          "best_present_rank": 1
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "fog",
+            "dirt",
+            "moss",
+            "orange",
+            "elephant",
+            "mouse",
+            "wall-brick",
+            "broccoli",
+            "vegetable"
+          ],
+          "best_present_rank": 3
+        }
+      }
+    },
+    {
+      "image_id": 1268,
+      "present_labels": [
+        "person",
+        "boat",
+        "bird",
+        "backpack",
+        "handbag",
+        "cellphone",
+        "bridge",
+        "building-other",
+        "clothes",
+        "floor-stone",
+        "gravel",
+        "ground-other",
+        "pavement",
+        "river",
+        "rock",
+        "sky-other",
+        "tree",
+        "wall-concrete"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "tie",
+            "solid-other",
+            "sportsball",
+            "apple",
+            "baseballglove",
+            "bird",
+            "platform",
+            "metal",
+            "vegetable",
+            "playingfield"
+          ],
+          "best_present_rank": 6
+        },
+        "summary_token_1": {
+          "top": [
+            "tie",
+            "sportsball",
+            "apple",
+            "solid-other",
+            "baseballglove",
+            "bird",
+            "metal",
+            "flower",
+            "river",
+            "playingfield"
+          ],
+          "best_present_rank": 6
+        },
+        "summary_token_2": {
+          "top": [
+            "tie",
+            "broccoli",
+            "fog",
+            "apple",
+            "solid-other",
+            "bush",
+            "branch",
+            "bird",
+            "vegetable",
+            "tree"
+          ],
+          "best_present_rank": 8
+        },
+        "summary_token_mean": {
+          "top": [
+            "tie",
+            "apple",
+            "solid-other",
+            "sportsball",
+            "baseballglove",
+            "bird",
+            "metal",
+            "broccoli",
+            "platform",
+            "vegetable"
+          ],
+          "best_present_rank": 6
+        },
+        "dense_mean": {
+          "top": [
+            "solid-other",
+            "broccoli",
+            "branch",
+            "sportsball",
+            "apple",
+            "bird",
+            "baseballglove",
+            "toothbrush",
+            "railroad",
+            "fog"
+          ],
+          "best_present_rank": 6
+        }
+      }
+    },
+    {
+      "image_id": 1296,
+      "present_labels": [
+        "person",
+        "cellphone",
+        "clothes"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "pottedplant",
+            "bird",
+            "toothbrush",
+            "sportsball",
+            "book",
+            "tie",
+            "banana",
+            "apple",
+            "cardboard",
+            "flower"
+          ],
+          "best_present_rank": 23
+        },
+        "summary_token_1": {
+          "top": [
+            "toothbrush",
+            "banana",
+            "pottedplant",
+            "bird",
+            "tie",
+            "backpack",
+            "book",
+            "sportsball",
+            "remote",
+            "toaster"
+          ],
+          "best_present_rank": 14
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "pottedplant",
+            "broccoli",
+            "apple",
+            "tie",
+            "airplane",
+            "bird",
+            "baseballglove",
+            "banana"
+          ],
+          "best_present_rank": 37
+        },
+        "summary_token_mean": {
+          "top": [
+            "pottedplant",
+            "toothbrush",
+            "sportsball",
+            "bird",
+            "tie",
+            "banana",
+            "apple",
+            "backpack",
+            "book",
+            "toaster"
+          ],
+          "best_present_rank": 23
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "apple",
+            "pottedplant",
+            "toaster",
+            "floor-tile",
+            "vegetable",
+            "tie",
+            "banana",
+            "bird"
+          ],
+          "best_present_rank": 53
+        }
+      }
+    },
+    {
+      "image_id": 1353,
+      "present_labels": [
+        "person",
+        "train",
+        "clothes",
+        "furniture-other",
+        "ground-other",
+        "metal",
+        "railroad",
+        "wall-wood"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "floor-tile",
+            "toothbrush",
+            "wall-concrete",
+            "wall-brick",
+            "wall-tile",
+            "floor-stone",
+            "solid-other",
+            "tie",
+            "floor-marble",
+            "pavement"
+          ],
+          "best_present_rank": 24
+        },
+        "summary_token_1": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "wall-concrete",
+            "skis",
+            "pavement",
+            "tie",
+            "wall-tile",
+            "fog",
+            "snowboard",
+            "airplane"
+          ],
+          "best_present_rank": 24
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "wall-tile",
+            "tie",
+            "wall-concrete",
+            "fog",
+            "wall-brick",
+            "ceiling-tile",
+            "solid-other",
+            "airplane"
+          ],
+          "best_present_rank": 21
+        },
+        "summary_token_mean": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "wall-concrete",
+            "wall-tile",
+            "tie",
+            "wall-brick",
+            "fog",
+            "floor-stone",
+            "pavement",
+            "solid-other"
+          ],
+          "best_present_rank": 25
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "wall-brick",
+            "wall-tile",
+            "fog",
+            "wall-concrete",
+            "solid-other",
+            "floor-stone",
+            "banana",
+            "wall-other"
+          ],
+          "best_present_rank": 17
+        }
+      }
+    },
+    {
+      "image_id": 1425,
+      "present_labels": [
+        "bowl",
+        "sandwich",
+        "food-other",
+        "table"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "wall-concrete",
+            "airplane",
+            "sportsball",
+            "railroad",
+            "remote",
+            "fog",
+            "tree",
+            "pottedplant",
+            "suitcase",
+            "playingfield"
+          ],
+          "best_present_rank": 56
+        },
+        "summary_token_1": {
+          "top": [
+            "sportsball",
+            "airplane",
+            "wall-concrete",
+            "fog",
+            "suitcase",
+            "remote",
+            "railroad",
+            "hotdog",
+            "elephant",
+            "river"
+          ],
+          "best_present_rank": 47
+        },
+        "summary_token_2": {
+          "top": [
+            "wall-concrete",
+            "bus",
+            "airplane",
+            "railroad",
+            "fog",
+            "toothbrush",
+            "branch",
+            "bird",
+            "tree",
+            "elephant"
+          ],
+          "best_present_rank": 76
+        },
+        "summary_token_mean": {
+          "top": [
+            "wall-concrete",
+            "airplane",
+            "sportsball",
+            "fog",
+            "railroad",
+            "tree",
+            "bus",
+            "elephant",
+            "remote",
+            "branch"
+          ],
+          "best_present_rank": 56
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "airplane",
+            "railroad",
+            "fog",
+            "bus",
+            "vegetable",
+            "solid-other",
+            "wall-concrete",
+            "dirt"
+          ],
+          "best_present_rank": 33
+        }
+      }
+    },
+    {
+      "image_id": 1490,
+      "present_labels": [
+        "person",
+        "surfboard",
+        "building-other",
+        "sea",
+        "sky-other",
+        "solid-other",
+        "tree"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "sportsball",
+            "floor-stone",
+            "solid-other",
+            "bird",
+            "tie",
+            "platform",
+            "floor-tile",
+            "toothbrush",
+            "wall-stone",
+            "wall-brick"
+          ],
+          "best_present_rank": 3
+        },
+        "summary_token_1": {
+          "top": [
+            "sportsball",
+            "floor-stone",
+            "bird",
+            "solid-other",
+            "floor-tile",
+            "wall-stone",
+            "tie",
+            "platform",
+            "toothbrush",
+            "metal"
+          ],
+          "best_present_rank": 4
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "broccoli",
+            "floor-stone",
+            "flower",
+            "wall-concrete",
+            "wall-stone",
+            "bird",
+            "moss",
+            "vegetable"
+          ],
+          "best_present_rank": 16
+        },
+        "summary_token_mean": {
+          "top": [
+            "sportsball",
+            "floor-stone",
+            "bird",
+            "floor-tile",
+            "toothbrush",
+            "wall-stone",
+            "solid-other",
+            "tie",
+            "platform",
+            "flower"
+          ],
+          "best_present_rank": 7
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "bird",
+            "baseballglove",
+            "floor-tile",
+            "broccoli",
+            "wall-brick",
+            "railroad",
+            "vegetable",
+            "bridge"
+          ],
+          "best_present_rank": 21
+        }
+      }
+    },
+    {
+      "image_id": 1503,
+      "present_labels": [
+        "tv",
+        "laptop",
+        "mouse",
+        "keyboard",
+        "desk-stuff",
+        "light",
+        "paper",
+        "plastic",
+        "wall-concrete",
+        "window-blind"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "sportsball",
+            "floor-stone",
+            "tie",
+            "fork",
+            "moss",
+            "solid-other",
+            "playingfield",
+            "railroad"
+          ],
+          "best_present_rank": 35
+        },
+        "summary_token_1": {
+          "top": [
+            "toothbrush",
+            "sportsball",
+            "floor-tile",
+            "fork",
+            "floor-stone",
+            "moss",
+            "playingfield",
+            "railroad",
+            "tie",
+            "bush"
+          ],
+          "best_present_rank": 45
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "floor-stone",
+            "floor-tile",
+            "moss",
+            "solid-other",
+            "wall-stone",
+            "railroad",
+            "sportsball",
+            "wall-brick",
+            "platform"
+          ],
+          "best_present_rank": 15
+        },
+        "summary_token_mean": {
+          "top": [
+            "toothbrush",
+            "floor-tile",
+            "floor-stone",
+            "sportsball",
+            "moss",
+            "tie",
+            "railroad",
+            "fork",
+            "solid-other",
+            "playingfield"
+          ],
+          "best_present_rank": 26
+        },
+        "dense_mean": {
+          "top": [
+            "sportsball",
+            "toothbrush",
+            "floor-tile",
+            "wall-brick",
+            "railroad",
+            "moss",
+            "floor-stone",
+            "fog",
+            "wall-stone",
+            "wall-tile"
+          ],
+          "best_present_rank": 22
+        }
+      }
+    },
+    {
+      "image_id": 1532,
+      "present_labels": [
+        "car",
+        "truck",
+        "building-other",
+        "road",
+        "sky-other",
+        "tree"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "broccoli",
+            "moss",
+            "bush",
+            "toothbrush",
+            "flower",
+            "pottedplant",
+            "straw",
+            "apple",
+            "floor-tile",
+            "vegetable"
+          ],
+          "best_present_rank": 45
+        },
+        "summary_token_1": {
+          "top": [
+            "toothbrush",
+            "broccoli",
+            "moss",
+            "bush",
+            "flower",
+            "straw",
+            "banana",
+            "apple",
+            "bird",
+            "tie"
+          ],
+          "best_present_rank": 31
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "broccoli",
+            "bush",
+            "bus",
+            "moss",
+            "banana",
+            "straw",
+            "vegetable",
+            "apple",
+            "floor-tile"
+          ],
+          "best_present_rank": 43
+        },
+        "summary_token_mean": {
+          "top": [
+            "broccoli",
+            "toothbrush",
+            "moss",
+            "bush",
+            "flower",
+            "straw",
+            "apple",
+            "banana",
+            "pottedplant",
+            "floor-tile"
+          ],
+          "best_present_rank": 45
+        },
+        "dense_mean": {
+          "top": [
+            "broccoli",
+            "vegetable",
+            "toothbrush",
+            "moss",
+            "flower",
+            "dirt",
+            "bush",
+            "sportsball",
+            "floor-tile",
+            "fog"
+          ],
+          "best_present_rank": 47
+        }
+      }
+    },
+    {
+      "image_id": 1584,
+      "present_labels": [
+        "person",
+        "bus",
+        "building-other",
+        "road",
+        "sky-other",
+        "tree"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "pottedplant",
+            "vegetable",
+            "dirt",
+            "toothbrush",
+            "moss",
+            "fog",
+            "branch",
+            "apple",
+            "bus",
+            "solid-other"
+          ],
+          "best_present_rank": 9
+        },
+        "summary_token_1": {
+          "top": [
+            "pottedplant",
+            "fog",
+            "toothbrush",
+            "river",
+            "apple",
+            "dirt",
+            "toilet",
+            "vegetable",
+            "branch",
+            "moss"
+          ],
+          "best_present_rank": 13
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "bus",
+            "apple",
+            "pottedplant",
+            "banana",
+            "tie",
+            "fog",
+            "moss",
+            "dirt",
+            "vegetable"
+          ],
+          "best_present_rank": 2
+        },
+        "summary_token_mean": {
+          "top": [
+            "pottedplant",
+            "vegetable",
+            "toothbrush",
+            "fog",
+            "apple",
+            "dirt",
+            "bus",
+            "branch",
+            "moss",
+            "banana"
+          ],
+          "best_present_rank": 7
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "vegetable",
+            "pottedplant",
+            "dirt",
+            "floor-tile",
+            "fog",
+            "solid-other",
+            "branch",
+            "bus",
+            "moss"
+          ],
+          "best_present_rank": 9
+        }
+      }
+    },
+    {
+      "image_id": 1675,
+      "present_labels": [
+        "cat",
+        "keyboard",
+        "paper",
+        "plastic",
+        "wall-concrete"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "floor-tile",
+            "tie",
+            "sportsball",
+            "floor-stone",
+            "baseballglove",
+            "bush",
+            "playingfield",
+            "leaves",
+            "toothbrush",
+            "branch"
+          ],
+          "best_present_rank": 44
+        },
+        "summary_token_1": {
+          "top": [
+            "tie",
+            "floor-tile",
+            "sportsball",
+            "floor-stone",
+            "baseballglove",
+            "toothbrush",
+            "baseballbat",
+            "bush",
+            "playingfield",
+            "branch"
+          ],
+          "best_present_rank": 44
+        },
+        "summary_token_2": {
+          "top": [
+            "floor-tile",
+            "toothbrush",
+            "floor-stone",
+            "pavement",
+            "moss",
+            "wall-tile",
+            "fog",
+            "apple",
+            "floor-marble",
+            "broccoli"
+          ],
+          "best_present_rank": 27
+        },
+        "summary_token_mean": {
+          "top": [
+            "floor-tile",
+            "floor-stone",
+            "tie",
+            "sportsball",
+            "toothbrush",
+            "pavement",
+            "playingfield",
+            "moss",
+            "apple",
+            "wall-tile"
+          ],
+          "best_present_rank": 38
+        },
+        "dense_mean": {
+          "top": [
+            "tie",
+            "floor-tile",
+            "sportsball",
+            "floor-stone",
+            "toothbrush",
+            "moss",
+            "fog",
+            "dirt",
+            "solid-other",
+            "banana"
+          ],
+          "best_present_rank": 27
+        }
+      }
+    },
+    {
+      "image_id": 1761,
+      "present_labels": [
+        "person",
+        "airplane",
+        "bridge",
+        "building-other",
+        "clouds",
+        "sea",
+        "tree"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "floor-tile",
+            "floor-marble",
+            "tie",
+            "fog",
+            "metal",
+            "moss",
+            "vegetable",
+            "floor-stone",
+            "broccoli",
+            "solid-other"
+          ],
+          "best_present_rank": 35
+        },
+        "summary_token_1": {
+          "top": [
+            "floor-tile",
+            "floor-marble",
+            "tie",
+            "metal",
+            "fog",
+            "sportsball",
+            "floor-stone",
+            "moss",
+            "solid-other",
+            "vegetable"
+          ],
+          "best_present_rank": 35
+        },
+        "summary_token_2": {
+          "top": [
+            "fog",
+            "broccoli",
+            "floor-tile",
+            "solid-other",
+            "branch",
+            "vegetable",
+            "tie",
+            "moss",
+            "river",
+            "dirt"
+          ],
+          "best_present_rank": 17
+        },
+        "summary_token_mean": {
+          "top": [
+            "floor-tile",
+            "fog",
+            "floor-marble",
+            "broccoli",
+            "tie",
+            "solid-other",
+            "metal",
+            "moss",
+            "vegetable",
+            "floor-stone"
+          ],
+          "best_present_rank": 25
+        },
+        "dense_mean": {
+          "top": [
+            "broccoli",
+            "vegetable",
+            "floor-tile",
+            "fog",
+            "sportsball",
+            "solid-other",
+            "branch",
+            "dirt",
+            "moss",
+            "playingfield"
+          ],
+          "best_present_rank": 12
+        }
+      }
+    },
+    {
+      "image_id": 1818,
+      "present_labels": [
+        "zebra",
+        "grass"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "baseballglove",
+            "airplane",
+            "mouse",
+            "tie",
+            "suitcase",
+            "broccoli",
+            "couch",
+            "sportsball",
+            "laptop",
+            "moss"
+          ],
+          "best_present_rank": 53
+        },
+        "summary_token_1": {
+          "top": [
+            "airplane",
+            "tie",
+            "baseballglove",
+            "broccoli",
+            "sportsball",
+            "mouse",
+            "couch",
+            "moss",
+            "leaves",
+            "tv"
+          ],
+          "best_present_rank": 41
+        },
+        "summary_token_2": {
+          "top": [
+            "broccoli",
+            "vegetable",
+            "moss",
+            "carrot",
+            "toothbrush",
+            "fog",
+            "apple",
+            "orange",
+            "bush",
+            "airplane"
+          ],
+          "best_present_rank": 40
+        },
+        "summary_token_mean": {
+          "top": [
+            "broccoli",
+            "airplane",
+            "moss",
+            "tie",
+            "vegetable",
+            "carrot",
+            "baseballglove",
+            "sportsball",
+            "leaves",
+            "mouse"
+          ],
+          "best_present_rank": 44
+        },
+        "dense_mean": {
+          "top": [
+            "baseballglove",
+            "broccoli",
+            "vegetable",
+            "toothbrush",
+            "sportsball",
+            "carrot",
+            "banana",
+            "airplane",
+            "solid-other",
+            "apple"
+          ],
+          "best_present_rank": 53
+        }
+      }
+    },
+    {
+      "image_id": 1993,
+      "present_labels": [
+        "chair",
+        "bed",
+        "diningtable",
+        "carpet",
+        "door-stuff",
+        "floor-marble",
+        "metal",
+        "wall-concrete",
+        "wall-other",
+        "wall-stone",
+        "window-blind"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "wall-brick",
+            "floor-tile",
+            "baseballbat",
+            "carrot",
+            "wall-wood",
+            "floor-stone",
+            "wood",
+            "pavement",
+            "floor-marble",
+            "moss"
+          ],
+          "best_present_rank": 9
+        },
+        "summary_token_1": {
+          "top": [
+            "wall-brick",
+            "baseballbat",
+            "wood",
+            "floor-tile",
+            "wall-wood",
+            "floor-stone",
+            "floor-marble",
+            "pavement",
+            "apple",
+            "carrot"
+          ],
+          "best_present_rank": 7
+        },
+        "summary_token_2": {
+          "top": [
+            "tie",
+            "floor-tile",
+            "solid-other",
+            "pavement",
+            "sportsball",
+            "baseballbat",
+            "apple",
+            "baseballglove",
+            "floor-stone",
+            "toothbrush"
+          ],
+          "best_present_rank": 12
+        },
+        "summary_token_mean": {
+          "top": [
+            "baseballbat",
+            "wall-brick",
+            "floor-tile",
+            "floor-stone",
+            "pavement",
+            "floor-marble",
+            "solid-other",
+            "apple",
+            "tie",
+            "carrot"
+          ],
+          "best_present_rank": 6
+        },
+        "dense_mean": {
+          "top": [
+            "wall-brick",
+            "solid-other",
+            "floor-tile",
+            "apple",
+            "branch",
+            "toothbrush",
+            "dirt",
+            "sportsball",
+            "moss",
+            "wall-other"
+          ],
+          "best_present_rank": 10
+        }
+      }
+    },
+    {
+      "image_id": 2006,
+      "present_labels": [
+        "person",
+        "bus",
+        "trafficlight",
+        "tie",
+        "building-other",
+        "bush",
+        "clothes",
+        "fence",
+        "fog",
+        "metal",
+        "pavement",
+        "plant-other",
+        "road",
+        "roof",
+        "tree",
+        "wall-stone"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "toothbrush",
+            "straw",
+            "pottedplant",
+            "floor-tile",
+            "tie",
+            "hairdrier",
+            "dirt",
+            "moss",
+            "flower",
+            "apple"
+          ],
+          "best_present_rank": 5
+        },
+        "summary_token_1": {
+          "top": [
+            "toothbrush",
+            "tie",
+            "floor-tile",
+            "straw",
+            "hairdrier",
+            "spoon",
+            "flower",
+            "baseballbat",
+            "pottedplant",
+            "apple"
+          ],
+          "best_present_rank": 2
+        },
+        "summary_token_2": {
+          "top": [
+            "toothbrush",
+            "tie",
+            "apple",
+            "sportsball",
+            "fog",
+            "baseballglove",
+            "vegetable",
+            "floor-tile",
+            "pottedplant",
+            "straw"
+          ],
+          "best_present_rank": 2
+        },
+        "summary_token_mean": {
+          "top": [
+            "toothbrush",
+            "straw",
+            "tie",
+            "floor-tile",
+            "pottedplant",
+            "hairdrier",
+            "apple",
+            "baseballbat",
+            "fog",
+            "spoon"
+          ],
+          "best_present_rank": 3
+        },
+        "dense_mean": {
+          "top": [
+            "toothbrush",
+            "vegetable",
+            "dirt",
+            "pottedplant",
+            "fog",
+            "branch",
+            "moss",
+            "carrot",
+            "broccoli",
+            "floor-tile"
+          ],
+          "best_present_rank": 5
+        }
+      }
+    },
+    {
+      "image_id": 2149,
+      "present_labels": [
+        "bowl",
+        "apple"
+      ],
+      "variants": {
+        "summary_token_0": {
+          "top": [
+            "wall-brick",
+            "platform",
+            "dirt",
+            "railroad",
+            "tie",
+            "moss",
+            "fog",
+            "floor-stone",
+            "sportsball",
+            "bird"
+          ],
+          "best_present_rank": 70
+        },
+        "summary_token_1": {
+          "top": [
+            "wall-brick",
+            "dirt",
+            "platform",
+            "sportsball",
+            "tie",
+            "railroad",
+            "fog",
+            "pavement",
+            "bird",
+            "floor-stone"
+          ],
+          "best_present_rank": 66
+        },
+        "summary_token_2": {
+          "top": [
+            "platform",
+            "airplane",
+            "train",
+            "cage",
+            "moss",
+            "solid-other",
+            "railroad",
+            "dirt",
+            "fog",
+            "toaster"
+          ],
+          "best_present_rank": 40
+        },
+        "summary_token_mean": {
+          "top": [
+            "platform",
+            "wall-brick",
+            "dirt",
+            "railroad",
+            "fog",
+            "airplane",
+            "moss",
+            "bird",
+            "train",
+            "tie"
+          ],
+          "best_present_rank": 63
+        },
+        "dense_mean": {
+          "top": [
+            "wall-brick",
+            "floor-tile",
+            "dirt",
+            "sportsball",
+            "floor-stone",
+            "railroad",
+            "fog",
+            "platform",
+            "solid-other",
+            "moss"
+          ],
+          "best_present_rank": 29
+        }
+      }
+    }
+  ]
+}
