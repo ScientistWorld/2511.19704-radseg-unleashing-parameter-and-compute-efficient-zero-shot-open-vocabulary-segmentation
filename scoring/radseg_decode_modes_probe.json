@@ -1,0 +1,67 @@
+{
+  "max_images": 16,
+  "shorter_side": 448,
+  "preprocess_mode": "mmseg_rgb",
+  "variants": {
+    "softmax_bilinear_scores": {
+      "miou": 0.026718461741185962,
+      "top_predicted_classes": {
+        "river": 2283895,
+        "airplane": 528429,
+        "railroad": 481173,
+        "house": 401101,
+        "banana": 84455,
+        "apple": 79826,
+        "cat": 30718,
+        "flower": 18191,
+        "sheep": 16653,
+        "elephant": 14690
+      }
+    },
+    "softmax_nearest_labels": {
+      "miou": 0.032808431933343006,
+      "top_predicted_classes": {
+        "river": 2201554,
+        "airplane": 545343,
+        "railroad": 489173,
+        "house": 403832,
+        "banana": 90508,
+        "apple": 87746,
+        "cat": 43415,
+        "flower": 24270,
+        "sheep": 21319,
+        "elephant": 18166
+      }
+    },
+    "cosine_bilinear_scores": {
+      "miou": 0.029191986691197082,
+      "top_predicted_classes": {
+        "river": 2253695,
+        "airplane": 552670,
+        "railroad": 485543,
+        "house": 398653,
+        "banana": 82990,
+        "apple": 78686,
+        "cat": 37343,
+        "flower": 18777,
+        "sheep": 15924,
+        "elephant": 14642
+      }
+    },
+    "cosine_nearest_labels": {
+      "miou": 0.03281049628895998,
+      "top_predicted_classes": {
+        "river": 2202091,
+        "airplane": 544883,
+        "railroad": 489633,
+        "house": 403622,
+        "banana": 90508,
+        "apple": 87647,
+        "cat": 43415,
+        "flower": 24270,
+        "sheep": 21091,
+        "elephant": 18166
+      }
+    }
+  }
+}
