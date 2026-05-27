@@ -1,0 +1,13 @@
+{
+  "experiments": {
+    "coco_objects_ovss": {
+      "results": {
+        "majority_person": {
+          "miou": 0.6246801595867237,
+          "param_count_M": 0.0,
+          "vision_models": 0
+        }
+      }
+    }
+  }
+}
