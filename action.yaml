@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Salted hash train/test split; 12 train metrics, 12 test metrics; RADSeg test mIoU is +1.34 over train and far above constant baseline; no remaining nulls."
+notes: "Audited fresh-clone fetch paths and made SigLIP2 download entries independently idempotent."
