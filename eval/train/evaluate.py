@@ -1,0 +1,156 @@
+"""Train-slice scorer for COCO open-vocabulary segmentation artifacts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Iterable
+
+import numpy as np
+
+sys.path.insert(0, "/home/user")
+from data.coco_object_semseg import annotations_by_image, category_maps, load_instances
+from data.coco_object_semseg import semantic_mask as object_semantic_mask
+from data.coco_stuff_semseg import IGNORE_LABEL, CocoStuffSample
+from data.coco_stuff_semseg import semantic_mask as stuff_semantic_mask
+from data.coco_stuff_semseg import source_to_train_id
+
+SLICE = "train"
+
+
+def select_slice_samples(samples: list[dict]) -> list[dict]:
+    """Use the first half of image-id-sorted predictions as the visible slice."""
+
+    ordered = sorted(samples, key=lambda item: int(item["image_id"]))
+    split = (len(ordered) + 1) // 2
+    return ordered[:split]
+
+
+def resource_metrics(manifest: dict) -> dict:
+    method = manifest.get("method", "")
+    param_count = manifest.get("param_count_M")
+    vision_models = manifest.get("vision_models")
+    if param_count is None:
+        param_count = 105.0 if method == "radseg" else 0.0
+    if vision_models is None:
+        vision_models = 1 if method == "radseg" else 0
+    return {
+        "param_count_M": float(param_count),
+        "vision_models": int(vision_models),
+    }
+
+
+def stuff_metrics(run_dir: Path, manifest: dict, samples: Iterable[dict]) -> dict:
+    labels = manifest["labels"]
+    stuff_root = Path(manifest["stuff_root"])
+    mapping = source_to_train_id(labels)
+
+    intersections = np.zeros(len(labels), dtype=np.float64)
+    unions = np.zeros(len(labels), dtype=np.float64)
+    for item in samples:
+        pred = np.load(run_dir / item["prediction"])["pred"]
+        sample = CocoStuffSample(
+            image_id=item["image_id"],
+            file_name=item["file_name"],
+            label_file=item["label_file"],
+            height=item["height"],
+            width=item["width"],
+        )
+        gt = stuff_semantic_mask(stuff_root, sample, mapping)
+        if pred.shape != gt.shape:
+            raise ValueError(f"Prediction shape {pred.shape} does not match GT {gt.shape} for {item['image_id']}")
+        valid = gt != IGNORE_LABEL
+        for cls_idx in range(len(labels)):
+            pred_c = (pred == cls_idx) & valid
+            gt_c = gt == cls_idx
+            union = (pred_c | gt_c).sum()
+            if union:
+                intersections[cls_idx] += (pred_c & gt_c).sum()
+                unions[cls_idx] += union
+
+    valid_classes = unions > 0
+    ious = np.divide(intersections, unions, out=np.zeros(len(labels)), where=valid_classes)
+    return {
+        "miou": float(ious[valid_classes].mean() * 100.0) if valid_classes.any() else 0.0,
+    }
+
+
+def object_metrics(run_dir: Path, manifest: dict, samples: Iterable[dict]) -> dict:
+    coco_root = Path(manifest["coco_root"])
+    instances = load_instances(coco_root)
+    labels, coco_id_to_contiguous = category_maps(instances)
+    grouped = annotations_by_image(instances)
+
+    intersections = np.zeros(len(labels) + 1, dtype=np.float64)
+    unions = np.zeros(len(labels) + 1, dtype=np.float64)
+    for item in samples:
+        pred = np.load(run_dir / item["prediction"])["pred"]
+        sample = type("Sample", (), item)
+        gt = object_semantic_mask(sample, grouped.get(item["image_id"], []), coco_id_to_contiguous)
+        if pred.shape != gt.shape:
+            raise ValueError(f"Prediction shape {pred.shape} does not match GT {gt.shape} for {item['image_id']}")
+        foreground = gt > 0
+        for cls_idx in range(1, len(labels) + 1):
+            pred_c = (pred == cls_idx) & foreground
+            gt_c = gt == cls_idx
+            union = (pred_c | gt_c).sum()
+            if union:
+                intersections[cls_idx] += (pred_c & gt_c).sum()
+                unions[cls_idx] += union
+
+    valid_classes = unions[1:] > 0
+    ious = np.divide(intersections[1:], unions[1:], out=np.zeros(len(labels)), where=valid_classes)
+    return {
+        "miou": float(ious[valid_classes].mean() * 100.0) if valid_classes.any() else 0.0,
+    }
+
+
+def evaluate_run(run_dir: Path) -> tuple[str, str, dict]:
+    with (run_dir / "manifest.json").open("r") as f:
+        manifest = json.load(f)
+    samples = select_slice_samples(manifest["samples"])
+    if not samples:
+        raise ValueError(f"{run_dir} has no samples for {SLICE} slice")
+
+    experiment = manifest["experiment"]
+    if experiment == "coco_stuff_ovss":
+        metrics = stuff_metrics(run_dir, manifest, samples)
+    elif experiment == "coco_objects_ovss":
+        metrics = object_metrics(run_dir, manifest, samples)
+    else:
+        raise ValueError(f"Unknown experiment={experiment}")
+
+    metrics.update(resource_metrics(manifest))
+    return experiment, manifest["method"], metrics
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-dirs", nargs="+", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=Path("scoring/scores_train.json"))
+    args = parser.parse_args()
+
+    experiments: dict[str, dict] = {}
+    for run_dir in args.run_dirs:
+        experiment, method_name, metrics = evaluate_run(run_dir)
+        exp = experiments.setdefault(
+            experiment,
+            {
+                "_slice": SLICE,
+                "_split": "first half of image-id-sorted prediction artifacts",
+                "results": {},
+            },
+        )
+        exp["results"][method_name] = metrics
+
+    scores = {"_meta": {"slice": SLICE}, "experiments": experiments}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w") as f:
+        json.dump(scores, f, indent=2)
+    print(json.dumps(scores, indent=2))
+
+
+if __name__ == "__main__":
+    main()
