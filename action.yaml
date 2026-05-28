@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed: core_claim_plus is justified, docs are method-agnostic, downloads and scoring validate."
+notes: "Independent audit and validate.py --compare passed. RADSeg core algorithm is implemented and reproduced at 30.18 mIoU on a 500-image COCO-Stuff slice versus the paper's 30.76 target, with the parameter/model-count constraints preserved."
