@@ -45,10 +45,10 @@ if [ ! -f data/downloads/torch/hub/checkpoints/c-radio_v3-b_half.pth.tar ]; then
 fi
 
 mkdir -p data/downloads/siglip2-so400m-patch16-naflex
-if [ ! -f data/downloads/siglip2-so400m-patch16-naflex/model.safetensors ]; then
-  for f in .gitattributes README.md config.json model.safetensors preprocessor_config.json \
-    special_tokens_map.json tokenizer.json tokenizer.model tokenizer_config.json; do
+for f in .gitattributes README.md config.json model.safetensors preprocessor_config.json \
+  special_tokens_map.json tokenizer.json tokenizer.model tokenizer_config.json; do
+  if [ ! -f "data/downloads/siglip2-so400m-patch16-naflex/${f}" ]; then
     curl -L --fail -C - -o "data/downloads/siglip2-so400m-patch16-naflex/${f}" \
       "https://huggingface.co/google/siglip2-so400m-patch16-naflex/resolve/main/${f}?download=true"
-  done
-fi
+  fi
+done
