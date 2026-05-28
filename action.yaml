@@ -3,4 +3,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run CPU train/test evaluators against existing COCO-Stuff prediction artifacts; populate scores_train/test."
+notes: "Re-run CPU train/test evaluators after enforcing resource metadata for unknown future methods."

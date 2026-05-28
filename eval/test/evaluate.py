@@ -41,9 +41,19 @@ def resource_metrics(manifest: dict) -> dict:
     param_count = manifest.get("param_count_M")
     vision_models = manifest.get("vision_models")
     if param_count is None:
-        param_count = 105.0 if method == "radseg" else 0.0
+        if method == "radseg":
+            param_count = 105.0
+        elif method.startswith(("constant_", "majority_")):
+            param_count = 0.0
+        else:
+            raise ValueError(f"{method} manifest is missing param_count_M")
     if vision_models is None:
-        vision_models = 1 if method == "radseg" else 0
+        if method == "radseg":
+            vision_models = 1
+        elif method.startswith(("constant_", "majority_")):
+            vision_models = 0
+        else:
+            raise ValueError(f"{method} manifest is missing vision_models")
     return {
         "param_count_M": float(param_count),
         "vision_models": int(vision_models),
