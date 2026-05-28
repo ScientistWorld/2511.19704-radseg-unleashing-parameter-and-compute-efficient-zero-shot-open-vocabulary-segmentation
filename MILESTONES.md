@@ -173,4 +173,4 @@
 - This is the final core-claim-plus result for the reusable gym: base RADSeg is reproduced at a stable scale; RADSeg+ with SAM refinement and additional benchmark tables remain future work.
 
 ## Stop Justification
-- Completed at `core_claim_plus`. The core RADSeg claim is reproduced on COCO-Stuff with the paper-default configuration and the paper's efficiency constraint; higher milestones would require implementing optional RADSeg+ refinement and broader tables.
+- Completed at milestone `core_claim_plus`.
