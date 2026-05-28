@@ -14,5 +14,9 @@
 - Re-ran `python3 validate.py --compare`; the scoring contract, artifact-based evaluation, import separation, and reproduced metrics all pass.
 - Restored the milestone to `core_claim_plus` after reset. Bare login-node Python lacks runtime packages such as NumPy, so `scripts/evaluate.sh` is intended to run in the packaged container/setup environment.
 
+### [2026-05-28 00:40] - core_claim_plus
+- Tightened the scoring contract so `reference.json`, `scores.json`, `scores_train.json`, and `scores_test.json` all report the documented target metrics: COCO-Stuff mIoU plus parameter-count and vision-model constraints.
+- Re-ran `python3 validate.py --compare`; all scoring and structure checks pass.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

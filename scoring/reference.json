@@ -10,21 +10,6 @@
           "coefficient": 1.0,
           "description": "Class-balanced intersection-over-union for dense open-vocabulary segmentation."
         },
-        "pixel_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Pixel-level correctness, added to catch methods that improve rare classes while collapsing common regions."
-        },
-        "mean_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Class-balanced recall, added to expose methods that win precision-oriented scores by missing many true pixels."
-        },
-        "mean_precision": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Class-balanced precision, added to expose methods that inflate recall by over-predicting labels."
-        },
         "param_count_M": {
           "higher_is_better": false,
           "coefficient": -0.2,

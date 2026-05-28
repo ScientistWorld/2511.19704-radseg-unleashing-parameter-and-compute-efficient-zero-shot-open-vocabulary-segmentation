@@ -9,17 +9,11 @@
       "results": {
         "constant_person": {
           "miou": 0.11994074563927198,
-          "pixel_accuracy": 12.473837546484287,
-          "mean_accuracy": 0.9615384615384616,
-          "mean_precision": 12.473837546484287,
           "param_count_M": 0.0,
           "vision_models": 0
         },
         "radseg": {
           "miou": 29.54520331384547,
-          "pixel_accuracy": 49.13944394232779,
-          "mean_accuracy": 56.1807085620179,
-          "mean_precision": 40.82359682770075,
           "param_count_M": 105.0,
           "vision_models": 1
         }

@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Audited fresh-clone fetch paths and made SigLIP2 download entries independently idempotent."
+notes: "Reproduced RADSeg core claim on a 500-image COCO-Stuff slice; scoring contract and validator pass."

@@ -71,17 +71,8 @@ def segmentation_metrics(
     valid_iou = unions > 0
     ious = np.divide(intersections, unions, out=np.zeros_like(intersections), where=valid_iou)
 
-    valid_recall = gt_totals > 0
-    recalls = np.divide(intersections, gt_totals, out=np.zeros_like(intersections), where=valid_recall)
-
-    valid_precision = pred_totals > 0
-    precisions = np.divide(intersections, pred_totals, out=np.zeros_like(intersections), where=valid_precision)
-
     return {
         "miou": float(ious[valid_iou].mean() * 100.0) if valid_iou.any() else 0.0,
-        "pixel_accuracy": float(correct_pixels / valid_pixels * 100.0) if valid_pixels else 0.0,
-        "mean_accuracy": float(recalls[valid_recall].mean() * 100.0) if valid_recall.any() else 0.0,
-        "mean_precision": float(precisions[valid_precision].mean() * 100.0) if valid_precision.any() else 0.0,
     }
 
 

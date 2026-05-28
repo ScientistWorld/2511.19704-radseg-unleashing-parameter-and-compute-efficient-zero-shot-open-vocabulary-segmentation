@@ -15,6 +15,7 @@
 - Confirmed `eval/` remains independent from `method/`; `scripts/evaluate.sh` reads saved manifests and prediction masks and dispatches to `eval/`.
 - Re-ran `python3 validate.py --compare` on 2026-05-28; validation passes with the 30.18 mIoU reproduced score and the 105M/one-vision-encoder constraint metrics.
 - Bare login-node Python does not include packages such as NumPy, so direct local execution of `scripts/evaluate.sh` fails outside the packaged runtime. The required dependencies are listed in `environment/setup.sh`, and prior compute-container jobs produced the current artifacts and scores.
+- On 2026-05-28 00:40, aligned the train/test split scorers with the documented target set by removing stale auxiliary metrics from the checked score artifacts and reference contract. `python3 validate.py --compare` passes.
 
 ## Results
 
