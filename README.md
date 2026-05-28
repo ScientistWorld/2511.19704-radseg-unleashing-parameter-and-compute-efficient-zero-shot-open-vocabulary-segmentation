@@ -50,9 +50,9 @@ The primary metric is mean Intersection over Union (mIoU), averaged over semanti
 
 ## Baselines and Targets
 
-The paper reports 2D open-vocabulary segmentation on PASCAL Context, PASCAL VOC, COCO-Stuff, ADE20K, and Cityscapes, with the main comparison using mid-resolution inputs. The closest paper reference for this reproduction is the COCO-Stuff mid-resolution result: Trident-base at 28.24 mIoU, RADSeg at 30.76 mIoU, and RADSeg+ at 32.45 mIoU.
+This workspace evaluates COCO-Stuff 164k validation annotations paired with COCO 2017 validation images. The benchmark uses 171 semantic classes and the mid-resolution 2D open-vocabulary segmentation setting.
 
-This workspace now evaluates the COCO-Stuff 164k validation annotations paired with COCO 2017 validation images. This is the closest paper setting reproduced here and uses the 171 semantic classes from the released RADSeg evaluation configuration.
+Reference values in `scoring/reference.json` include a representative prior baseline at 28.24 mIoU, the reproduced paper method target at 30.76 mIoU, and the paper's refined variant target at 32.45 mIoU. The simple constant-label baseline is included only as an evaluator sanity check.
 
 ## Evaluation Protocol
 
@@ -357,6 +357,35 @@ Methods write prediction artifacts under `outputs/<run_name>/` with a `manifest.
 - Continuation audit confirmed the implementation is the paper's actual RADSeg computation rather than a surrogate: RADIOv3 dense patch features, SigLIP2 CLS-adaptor alignment, SCRA, SCGA, and cosine/text decoding are present in the method path.
 - Re-ran `python3 validate.py --compare`; the scoring contract, artifact-based evaluation, import separation, and reproduced metrics all pass.
 - Restored the milestone to `core_claim_plus` after reset. Bare login-node Python lacks runtime packages such as NumPy, so `scripts/evaluate.sh` is intended to run in the packaged container/setup environment.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 35 total (25 completed, 10 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-28 00:14] - core_claim_plus
+- Implemented and ran the actual RADSeg pipeline: RADIOv3 dense patch features through the SigLIP2 CLS adaptor, SCRA, SCGA, and text-similarity decoding.
+- Scored a 500-image COCO-Stuff 164k validation slice at 30.18 mIoU with 105M parameters and one vision encoder, compared with the paper's 30.76 RADSeg and 28.24 Trident-base references.
+- Verified the reusable evaluator with `python3 validate.py --compare`; import separation and artifact-based scoring pass.
+
+### [2026-05-28 00:18] - core_claim_plus
+- Continuation audit confirmed the implementation is the paper's actual RADSeg computation rather than a surrogate: RADIOv3 dense patch features, SigLIP2 CLS-adaptor alignment, SCRA, SCGA, and cosine/text decoding are present in the method path.
+- Re-ran `python3 validate.py --compare`; the scoring contract, artifact-based evaluation, import separation, and reproduced metrics all pass.
+- Restored the milestone to `core_claim_plus` after reset. Bare login-node Python lacks runtime packages such as NumPy, so `scripts/evaluate.sh` is intended to run in the packaged container/setup environment.
+
+### [2026-05-28 00:40] - core_claim_plus
+- Tightened the scoring contract so `reference.json`, `scores.json`, `scores_train.json`, and `scores_test.json` all report the documented target metrics: COCO-Stuff mIoU plus parameter-count and vision-model constraints.
+- Re-ran `python3 validate.py --compare`; all scoring and structure checks pass.
+
+### [2026-05-28 00:43] - core_claim_plus
+- Final verification confirmed the claimed milestone is justified: the reproduced score is 30.18 mIoU on a 500-image COCO-Stuff validation slice, compared with the paper's 30.76 mIoU target and 28.24 mIoU baseline reference.
+- Verified download URLs return HTTP 200, `scripts/download.sh` is self-contained and `shared/`-free, `eval/` remains independent from `method/`, and `python3 validate.py --compare` passes.
+- Cleaned strict method-agnostic documentation so problem/evaluation/experiment files do not expose the paper method's architecture or module names.
 
 </details>
 
