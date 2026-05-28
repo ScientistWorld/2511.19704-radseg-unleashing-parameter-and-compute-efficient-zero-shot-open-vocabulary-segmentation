@@ -162,5 +162,10 @@
 - RADSeg improved from 22.67 to 24.69 mIoU while keeping the same 105M-parameter, one-vision-model constraint.
 - This extends the core claim to the released default prompt-denoising configuration. The next run scales the corrected default setup to a larger COCO-Stuff slice.
 
+### [2026-05-28 00:04] - core_claim_plus
+- The corrected paper-default RADSeg setup completed on a larger 160-image COCO-Stuff validation slice.
+- RADSeg reached 28.61 mIoU with 105M parameters and one vision model, close to the paper's 30.76 mIoU RADSeg reference and above the paper's 28.24 mIoU Trident-base comparison.
+- This strengthens the same `core_claim_plus` milestone; the next run scales the slice again to reduce sampling noise before considering RADSeg+ refinement.
+
 ## Stop Justification
 - Not stopped.

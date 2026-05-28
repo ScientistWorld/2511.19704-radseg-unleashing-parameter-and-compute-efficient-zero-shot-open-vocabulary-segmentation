@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Scale the corrected paper-default RADSeg COCO-Stuff run from 40 to 160 validation images."
+notes: "Scale the corrected paper-default RADSeg COCO-Stuff run from 160 to 500 validation images for a more stable estimate."
