@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: ""
+milestone: core_claim_plus
+notes: "RADSeg core claim reproduced on COCO-Stuff: 30.18 mIoU on a 500-image validation subset vs 30.76 paper reference, with 105M parameters and one vision model. Packaging and validation pass."
