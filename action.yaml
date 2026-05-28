@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: pending
 gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Continuation audit restored core_claim_plus. RADSeg implementation is real, evaluation is method-independent, job 17ffc411-fcb generated 500 COCO-Stuff prediction artifacts, and scoring reports 30.18 mIoU vs 30.76 paper reference with 105M parameters and one vision model."
+milestone: core_claim
+notes: ""
