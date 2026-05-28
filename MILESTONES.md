@@ -15,4 +15,4 @@
 - Restored the milestone to `core_claim_plus` after reset. Bare login-node Python lacks runtime packages such as NumPy, so `scripts/evaluate.sh` is intended to run in the packaged container/setup environment.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the core claim is reproduced on a non-trivial dense semantic benchmark and under the paper-default prompt-denoising setting. Higher milestones would require implementing the optional RADSeg+ SAM-refinement branch and broader multi-dataset tables.
+- Completed at milestone `core_claim_plus`.
