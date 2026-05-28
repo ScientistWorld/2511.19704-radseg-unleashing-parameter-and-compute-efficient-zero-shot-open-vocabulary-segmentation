@@ -1,8 +1,8 @@
 #!/bin/bash
 # Held-out test-slice evaluation entry point.
 #
-# By default this scores the same experiment/method keys written by
-# scoring/scores_train.json, using matching run directories under outputs/.
+# By default this discovers run directories under outputs/. If train-slice
+# scores exist, they are used only to keep the method set aligned.
 
 set -e
 
@@ -13,29 +13,32 @@ mkdir -p scoring
 SCORES_OUTPUT="${SCORES_OUTPUT:-scoring/scores_test.json}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-outputs}"
 TRAIN_SCORES="${TRAIN_SCORES:-scoring/scores_train.json}"
+SCORES_SOURCE="${SCORES_SOURCE:-scoring/scores.json}"
 
 if [ "$#" -eq 0 ]; then
-  if [ ! -f "$TRAIN_SCORES" ]; then
-    echo "Missing $TRAIN_SCORES; run scripts/evaluate_train.sh before held-out test scoring." >&2
-    exit 1
-  fi
-  mapfile -t RUN_DIRS < <(python3 - "$OUTPUT_ROOT" "$TRAIN_SCORES" <<'PY'
+  mapfile -t RUN_DIRS < <(python3 - "$OUTPUT_ROOT" "$TRAIN_SCORES" "$SCORES_SOURCE" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 output_root = Path(sys.argv[1])
 train_scores_path = Path(sys.argv[2])
+scores_source_path = Path(sys.argv[3])
 
-with train_scores_path.open("r") as f:
-    train_scores = json.load(f)
+def wanted_from(path: Path) -> set[tuple[str, str]]:
+    wanted: set[tuple[str, str]] = set()
+    if not path.is_file():
+        return wanted
+    with path.open("r") as f:
+        scores = json.load(f)
+    for exp_name, exp_data in scores.get("experiments", {}).items():
+        results = exp_data.get("results", exp_data) if isinstance(exp_data, dict) else {}
+        for method_name in results:
+            if not str(method_name).startswith("_"):
+                wanted.add((exp_name, method_name))
+    return wanted
 
-wanted: set[tuple[str, str]] = set()
-for exp_name, exp_data in train_scores.get("experiments", {}).items():
-    results = exp_data.get("results", exp_data) if isinstance(exp_data, dict) else {}
-    for method_name in results:
-        if not str(method_name).startswith("_"):
-            wanted.add((exp_name, method_name))
+wanted = wanted_from(train_scores_path) or wanted_from(scores_source_path)
 
 available: dict[tuple[str, str], Path] = {}
 for manifest_path in sorted(output_root.glob("*/manifest.json")):
@@ -44,13 +47,17 @@ for manifest_path in sorted(output_root.glob("*/manifest.json")):
     key = (manifest.get("experiment", ""), manifest.get("method", ""))
     available.setdefault(key, manifest_path.parent)
 
-missing = sorted(wanted - set(available))
-if missing:
-    formatted = ", ".join(f"{exp}/{method}" for exp, method in missing)
-    raise SystemExit(f"Missing run directories for train-scored method(s): {formatted}")
-
-for key in sorted(wanted):
-    print(available[key])
+if wanted:
+    missing = sorted(wanted - set(available))
+    if missing:
+        formatted = ", ".join(f"{exp}/{method}" for exp, method in missing)
+        raise SystemExit(f"Missing run directories for requested method(s): {formatted}")
+    for key in sorted(wanted):
+        print(available[key])
+else:
+    for key, path in sorted(available.items()):
+        if key[0] == "coco_stuff_ovss":
+            print(path)
 PY
 )
   if [ "${#RUN_DIRS[@]}" -eq 0 ]; then
