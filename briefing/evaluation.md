@@ -6,9 +6,9 @@ The primary metric is mean Intersection over Union (mIoU), averaged over semanti
 
 ## Baselines and Targets
 
-The paper reports 2D open-vocabulary segmentation on PASCAL Context, PASCAL VOC, COCO-Stuff, ADE20K, and Cityscapes, with the main comparison using mid-resolution inputs. The closest paper reference for this reproduction is the COCO-Stuff mid-resolution result: Trident-base at 28.24 mIoU, RADSeg at 30.76 mIoU, and RADSeg+ at 32.45 mIoU.
+This workspace evaluates COCO-Stuff 164k validation annotations paired with COCO 2017 validation images. The benchmark uses 171 semantic classes and the mid-resolution 2D open-vocabulary segmentation setting.
 
-This workspace now evaluates the COCO-Stuff 164k validation annotations paired with COCO 2017 validation images. This is the closest paper setting reproduced here and uses the 171 semantic classes from the released RADSeg evaluation configuration.
+Reference values in `scoring/reference.json` include a representative prior baseline at 28.24 mIoU, the reproduced paper method target at 30.76 mIoU, and the paper's refined variant target at 32.45 mIoU. The simple constant-label baseline is included only as an evaluator sanity check.
 
 ## Evaluation Protocol
 

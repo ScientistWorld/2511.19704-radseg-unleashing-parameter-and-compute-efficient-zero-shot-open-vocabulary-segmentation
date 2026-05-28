@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Reproduced RADSeg core claim on a 500-image COCO-Stuff slice; scoring contract and validator pass."
+notes: "Final verification passed: core_claim_plus is justified, docs are method-agnostic, downloads and scoring validate."

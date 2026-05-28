@@ -18,5 +18,10 @@
 - Tightened the scoring contract so `reference.json`, `scores.json`, `scores_train.json`, and `scores_test.json` all report the documented target metrics: COCO-Stuff mIoU plus parameter-count and vision-model constraints.
 - Re-ran `python3 validate.py --compare`; all scoring and structure checks pass.
 
+### [2026-05-28 00:43] - core_claim_plus
+- Final verification confirmed the claimed milestone is justified: the reproduced score is 30.18 mIoU on a 500-image COCO-Stuff validation slice, compared with the paper's 30.76 mIoU target and 28.24 mIoU baseline reference.
+- Verified download URLs return HTTP 200, `scripts/download.sh` is self-contained and `shared/`-free, `eval/` remains independent from `method/`, and `python3 validate.py --compare` passes.
+- Cleaned strict method-agnostic documentation so problem/evaluation/experiment files do not expose the paper method's architecture or module names.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
