@@ -14,7 +14,7 @@ Predictions must be written in the artifact format consumed by `scripts/evaluate
 
 ## Compliance Checklist
 
-- [ ] Main score uses at most one vision encoder
-- [ ] Main vision encoder has at most 125M parameters
-- [ ] No extra segmentation annotations are used for the selected COCO validation images
-- [ ] `scripts/evaluate.sh` runs without importing from `method/`
+- [x] Main score uses at most one vision encoder
+- [x] Main vision encoder has at most 125M parameters
+- [x] No extra segmentation annotations are used for the selected COCO validation images
+- [x] `scripts/evaluate.sh` runs without importing from `method/`

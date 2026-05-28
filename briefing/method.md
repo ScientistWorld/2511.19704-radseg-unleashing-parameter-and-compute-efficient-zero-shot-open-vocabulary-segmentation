@@ -12,4 +12,4 @@ The central claim is that a single agglomerative backbone with dense language al
 
 ## Reproduction Scope
 
-This workspace uses the released RADSeg and RADIO code paths and patches them only for offline/local loading on the compute nodes. The initial benchmark runs RADSeg with RADIOv3-base and the SigLIP2 adaptor on a COCO 2017 object-mask slice. SAM refinement is not included in the first run, so the implemented method corresponds to RADSeg rather than RADSeg+.
+This workspace uses the released RADSeg and RADIO code paths and patches them only for offline/local loading on the compute nodes and for checkpoint-matched SigLIP2-SO400M text loading. The main benchmark runs RADSeg with RADIOv3-base and the SigLIP2 adaptor on a 500-image COCO-Stuff 164k validation slice using the paper-default prompt-denoising threshold. SAM refinement is not included, so the implemented method corresponds to RADSeg rather than RADSeg+.
