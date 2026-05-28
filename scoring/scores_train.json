@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "slice": "train"
+  },
+  "experiments": {
+    "coco_stuff_ovss": {
+      "_slice": "train",
+      "_split": "visible salted hash partition of prediction artifacts",
+      "results": {
+        "constant_person": {
+          "miou": 0.0819519964533185,
+          "pixel_accuracy": 8.359103638238489,
+          "mean_accuracy": 0.9803921568627451,
+          "mean_precision": 8.359103638238489,
+          "param_count_M": 0.0,
+          "vision_models": 0
+        },
+        "radseg": {
+          "miou": 28.200700122650012,
+          "pixel_accuracy": 49.05828006062921,
+          "mean_accuracy": 53.04654928799961,
+          "mean_precision": 40.088357425704245,
+          "param_count_M": 105.0,
+          "vision_models": 1
+        }
+      }
+    }
+  }
+}
