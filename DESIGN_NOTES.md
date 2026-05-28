@@ -22,7 +22,7 @@
 
 ## Runtime Concerns For The Runner
 
-- Job `84fe9926-a9d` ran `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` successfully on CPU. RADSeg scored 28.20 train mIoU and 29.55 test mIoU; the constant-label baseline scored 0.08 train mIoU and 0.12 test mIoU.
+- Jobs `84fe9926-a9d` and `a7ae80e2-b87` ran `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` successfully on CPU. The second run confirmed the tightened resource-metadata checks do not change the current scores. RADSeg scored 28.20 train mIoU and 29.55 test mIoU; the constant-label baseline scored 0.08 train mIoU and 0.12 test mIoU.
 - The hash split selected enough samples for the current artifacts: RADSeg has 201 train and 194 test images, while the constant-label baseline has 32 train and 34 test images.
 - The new metrics should not saturate for realistic segmentation outputs, but constant-label baselines may still receive deceptively high `pixel_accuracy` on dominant categories; this is why `miou`, `mean_accuracy`, and `mean_precision` remain active.
 - `param_count_M` and `vision_models` come from manifest fields when present. Future non-baseline methods must write these fields explicitly or the evaluator fails instead of assigning a misleading zero-resource score.

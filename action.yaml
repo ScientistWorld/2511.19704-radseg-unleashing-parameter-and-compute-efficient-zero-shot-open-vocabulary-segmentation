@@ -1,6 +1,6 @@
 # The system reads this file after each turn. Do not sleep or poll.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Re-run CPU train/test evaluators after enforcing resource metadata for unknown future methods."
+notes: "Salted hash train/test split; 12 train metrics, 12 test metrics; RADSeg test mIoU is +1.34 over train and far above constant baseline; no remaining nulls."
