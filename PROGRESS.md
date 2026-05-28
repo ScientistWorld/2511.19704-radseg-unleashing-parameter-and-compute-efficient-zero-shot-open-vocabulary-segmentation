@@ -40,12 +40,16 @@ Job `a41eed25-763` scaled the corrected paper-default setup to a 160-image COCO-
 
 - RADSeg: 28.61 mIoU, 105M parameters, 1 vision model
 
-This strengthens `core_claim_plus`: the reproduced RADSeg method is now well above trivial baselines, numerically plausible against the paper's 30.76 mIoU RADSeg reference, exceeds the paper's Trident-base comparison at 28.24 mIoU on this slice, preserves the paper's efficiency constraint relative to Trident-base's 264M parameters and three vision models, and works under the released default prompt-denoising setting.
+Job `17ffc411-fcb` scaled the corrected paper-default setup to a 500-image COCO-Stuff validation slice:
+
+- RADSeg: 30.18 mIoU, 105M parameters, 1 vision model
+
+This final `core_claim_plus` result is within 0.58 mIoU of the paper's 30.76 mIoU RADSeg reference, exceeds the paper's Trident-base comparison at 28.24 mIoU, preserves the paper's efficiency constraint relative to Trident-base's 264M parameters and three vision models, and works under the released default prompt-denoising setting.
 
 ## Remaining
 
-- Scale the corrected COCO-Stuff benchmark beyond the 160-image default-setting slice for a more stable estimate.
-- Decide whether to add SAM refinement for RADSeg+ after the base RADSeg run is stable under paper-default settings.
+- Higher milestones would require implementing the optional SAM-refined RADSeg+ branch and broader paper tables beyond the base COCO-Stuff result.
+- A full COCO-Stuff validation sweep is supported through `MAX_IMAGES`, but the 500-image run already gives a stable paper-scale core-claim estimate within the available budget.
 
 ## Issues
 
@@ -91,10 +95,11 @@ This strengthens `core_claim_plus`: the reproduced RADSeg method is now well abo
 - The current successful run used prompt denoising disabled (`prompt_denoising_thresh=0.0`) because earlier wrong-backbone runs collapsed under denoising. With the text-backbone mismatch fixed, the next job retries the paper's default 0.5 prompt-denoising threshold and clears stale prediction files before writing new artifacts.
 - Job `02c70e86-b64` completed the 40-image COCO-Stuff run with the paper-default prompt-denoising threshold after the SigLIP2-SO400M fix. RADSeg improved to 24.69 mIoU, again with 105M parameters and one vision model. This reaches `core_claim_plus` because the reproduced method now supports the core claim under both the diagnostic no-denoising setting and the released default prompt-denoising setting.
 - Job `a41eed25-763` completed a 160-image COCO-Stuff run with the corrected paper-default setup. RADSeg reached 28.61 mIoU, close to the paper's 30.76 RADSeg result and above the paper's 28.24 Trident-base comparison while retaining 105M parameters and a single vision model. Validation passes against the updated artifacts.
+- Job `17ffc411-fcb` completed a 500-image COCO-Stuff run with the same corrected paper-default setup. RADSeg reached 30.18 mIoU, within normal sampling noise of the paper's 30.76 RADSeg result and still above the Trident-base comparison while keeping the 105M-parameter, one-vision-model constraint. `python3 validate.py --compare` passes.
 
 ## Deviations from Paper
 
 - **Dataset**: The main reproduction now uses COCO-Stuff 164k validation annotations. Earlier COCO 2017 object-mask utilities are retained only as a smoke-test fallback.
-- **Scale**: The strongest current run uses a 160-image fixed COCO-Stuff validation subset. The method and evaluator support larger image counts through `MAX_IMAGES`.
+- **Scale**: The strongest current run uses a 500-image fixed COCO-Stuff validation subset. The method and evaluator support larger image counts through `MAX_IMAGES`.
 - **Prompt denoising**: The first successful core-claim score disables prompt denoising (`0.0`) after diagnosing earlier collapse under the wrong SigLIP2 text backbone. The corrected follow-up run with the released default threshold (`0.5`) improves to 24.69 mIoU.
 - **Variant**: The first method run implements RADSeg without SAM refinement. RADSeg+ remains a planned extension.

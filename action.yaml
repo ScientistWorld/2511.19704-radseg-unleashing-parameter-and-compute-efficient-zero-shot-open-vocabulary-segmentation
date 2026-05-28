@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Scale the corrected paper-default RADSeg COCO-Stuff run from 160 to 500 validation images for a more stable estimate."
+notes: "Reproduced RADSeg core claim on a 500-image COCO-Stuff slice: 30.18 mIoU with 105M parameters and one vision model, matching the paper's base RADSeg result within 0.58 mIoU."

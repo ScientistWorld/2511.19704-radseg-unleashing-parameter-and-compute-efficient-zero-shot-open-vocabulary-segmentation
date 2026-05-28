@@ -18,5 +18,5 @@ set -e
 
 cd /home/user
 
-MAX_IMAGES="${MAX_IMAGES:-40}" bash scripts/baseline.sh
-MAX_IMAGES="${MAX_IMAGES:-40}" bash scripts/method.sh
+MAX_IMAGES="${MAX_IMAGES:-500}" bash scripts/baseline.sh
+MAX_IMAGES="${MAX_IMAGES:-500}" bash scripts/method.sh

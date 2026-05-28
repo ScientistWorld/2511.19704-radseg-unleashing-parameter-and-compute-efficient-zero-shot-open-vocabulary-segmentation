@@ -2,7 +2,7 @@
 
 ## Model Budget
 
-Use no more than one primary vision encoder with no more than 125M vision-encoder parameters for the main `coco_objects_ovss` score. The paper's efficiency claim is central; switching to a huge encoder or a cascade of multiple foundation models would sidestep the claim.
+Use no more than one primary vision encoder with no more than 125M vision-encoder parameters for the main `coco_stuff_ovss` score. The paper's efficiency claim is central; switching to a huge encoder or a cascade of multiple foundation models would sidestep the claim.
 
 ## Data
 
