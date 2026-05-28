@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: ""
+milestone: core_claim_plus
+notes: "Continuation audit restored core_claim_plus. RADSeg base is the actual RADIO/SigLIP2/SCRA/SCGA method, scores 30.18 mIoU on a 500-image COCO-Stuff slice vs paper 30.76, and preserves 105M parameters with one vision encoder. python3 validate.py --compare passes."

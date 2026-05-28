@@ -9,6 +9,13 @@
 - A simple majority-class baseline and a method-agnostic evaluator are implemented.
 - Container and setup scripts install the Python dependencies needed by RADSeg, RADIO, COCO mask decoding, and evaluation.
 
+## Continuation Audit
+
+- Confirmed the main method path is not a surrogate: `method/run_radseg_coco_stuff.py` constructs the released `RADSegEncoder`, uses RADIOv3-base dense patch features, applies the SigLIP2 CLS adaptor for dense language alignment, and keeps SCRA/SCGA enabled.
+- Confirmed `eval/` remains independent from `method/`; `scripts/evaluate.sh` reads saved manifests and prediction masks and dispatches to `eval/`.
+- Re-ran `python3 validate.py --compare` on 2026-05-28; validation passes with the 30.18 mIoU reproduced score and the 105M/one-vision-encoder constraint metrics.
+- Bare login-node Python does not include packages such as NumPy, so direct local execution of `scripts/evaluate.sh` fails outside the packaged runtime. The required dependencies are listed in `environment/setup.sh`, and prior compute-container jobs produced the current artifacts and scores.
+
 ## Results
 
 The evaluator successfully scored the simple majority baseline on the 12-image smoke slice:
