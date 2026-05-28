@@ -13,10 +13,5 @@ set -e
 
 cd /home/user
 
-export MAX_IMAGES=500
-export SHORTER_SIDE=448
-export PREPROCESS_MODE=mmseg_rgb
-export PROMPT_DENOISING_THRESH=0.5
-export AMP=0
-
-bash scripts/method.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh

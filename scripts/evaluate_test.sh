@@ -13,17 +13,17 @@ mkdir -p scoring
 SCORES_OUTPUT="${SCORES_OUTPUT:-scoring/scores_test.json}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-outputs}"
 TRAIN_SCORES="${TRAIN_SCORES:-scoring/scores_train.json}"
-SCORES_SOURCE="${SCORES_SOURCE:-scoring/scores.json}"
+REFERENCE="${REFERENCE:-scoring/reference.json}"
 
 if [ "$#" -eq 0 ]; then
-  mapfile -t RUN_DIRS < <(python3 - "$OUTPUT_ROOT" "$TRAIN_SCORES" "$SCORES_SOURCE" <<'PY'
+  mapfile -t RUN_DIRS < <(python3 - "$OUTPUT_ROOT" "$TRAIN_SCORES" "$REFERENCE" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 output_root = Path(sys.argv[1])
 train_scores_path = Path(sys.argv[2])
-scores_source_path = Path(sys.argv[3])
+reference_path = Path(sys.argv[3])
 
 def wanted_from(path: Path) -> set[tuple[str, str]]:
     wanted: set[tuple[str, str]] = set()
@@ -38,7 +38,13 @@ def wanted_from(path: Path) -> set[tuple[str, str]]:
                 wanted.add((exp_name, method_name))
     return wanted
 
-wanted = wanted_from(train_scores_path) or wanted_from(scores_source_path)
+wanted = wanted_from(train_scores_path)
+
+allowed_experiments: set[str] = set()
+if reference_path.is_file():
+    with reference_path.open("r") as f:
+        reference = json.load(f)
+    allowed_experiments = set(reference.get("experiments", {}))
 
 available: dict[tuple[str, str], Path] = {}
 for manifest_path in sorted(output_root.glob("*/manifest.json")):
@@ -56,7 +62,7 @@ if wanted:
         print(available[key])
 else:
     for key, path in sorted(available.items()):
-        if key[0] == "coco_stuff_ovss":
+        if not allowed_experiments or key[0] in allowed_experiments:
             print(path)
 PY
 )
