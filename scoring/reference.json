@@ -37,6 +37,7 @@
         }
       },
       "results": {
+        "constant_person": {"type": "baseline"},
         "trident_base": {"type": "baseline", "miou": 28.24, "param_count_M": 264.0, "vision_models": 3},
         "radseg": {"type": "proposed", "miou": 30.76, "param_count_M": 105.0, "vision_models": 1},
         "radseg_plus": {"type": "proposed", "miou": 32.45, "param_count_M": 125.0, "vision_models": 1}

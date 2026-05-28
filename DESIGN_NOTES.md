@@ -26,3 +26,4 @@
 - The hash split selected enough samples for the current artifacts: RADSeg has 201 train and 194 test images, while the constant-label baseline has 32 train and 34 test images.
 - The new metrics should not saturate for realistic segmentation outputs, but constant-label baselines may still receive deceptively high `pixel_accuracy` on dominant categories; this is why `miou`, `mean_accuracy`, and `mean_precision` remain active.
 - `param_count_M` and `vision_models` come from manifest fields when present. Future non-baseline methods must write these fields explicitly or the evaluator fails instead of assigning a misleading zero-resource score.
+- `constant_person` is registered in `scoring/reference.json` only as a benchmark baseline identity, without paper/reference metric values. Its actual train/test numbers remain exclusively in the generated split score files.
