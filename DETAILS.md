@@ -1,10 +1,8 @@
 # Overview
 
-RADSeg proposes a training-free approach to open-vocabulary semantic segmentation. It uses RADIOv3 dense features aligned through a SigLIP2 language adaptor, then refines text-to-patch similarities with self-correlation modules to produce pixel-level masks for arbitrary class names.
+This environment studies training-free open-vocabulary semantic segmentation on real COCO-Stuff images. Methods receive an RGB image and text category names, then assign a category to each pixel. The scientific objective is accurate dense labeling with compact, computationally practical inference.
 
-The paper reports that RADSeg improves mid-resolution COCO-Stuff mIoU from Trident-base's 28.24 to 30.76 while using one 105M-parameter vision model rather than a 264M-parameter multi-model system. RADSeg+ adds SAM refinement and reports 32.45 mIoU on the same setting.
-
-This reproduction packages an offline RADSeg pipeline, a simple baseline, and a method-agnostic evaluator on COCO-Stuff 164k validation annotations. The strongest reproduced run scores 30.18 mIoU on a 500-image COCO-Stuff slice with the paper-default prompt-denoising setting, 105M parameters, and one vision model.
+The environment includes a runnable published reference, a constant-category baseline, independent visible and hidden evaluators, and offline model and data downloads. The fixed 2500-image splits cover all 171 categories and leave substantial accuracy headroom. See `briefing/evaluation.md` for the predictor contract and enforced budgets.
 
 ---
 
@@ -20,7 +18,7 @@ Open-vocabulary segmentation is useful when a deployed robot, mapping system, or
 
 ## Success Criteria
 
-A successful system should obtain strong mean intersection-over-union on held-out semantic segmentation images, compare favorably to training-free open-vocabulary baselines, and preserve efficiency constraints such as low model count and parameter count.
+A successful system should obtain strong mean intersection-over-union on held-out semantic segmentation images, compare favorably to training-free open-vocabulary baselines, and preserve efficiency constraints such as low active parameter count and arithmetic work.
 
 ---
 
@@ -44,19 +42,25 @@ This workspace uses the released RADSeg and RADIO code paths and patches them on
 
 # Evaluation
 
-## Metrics
+The benchmark measures training-free, open-vocabulary semantic segmentation on real COCO-Stuff 164k val2017. A fixed 171-class vocabulary is used. The 5000 images are split into 2500 visible development images and 2500 hidden test images, with no overlap. Both sides use the same input and output contract and comparable difficulty. Test labels and their construction code live only in `eval/test/`; predictors cannot read that directory while running.
 
-The primary metric is mean Intersection over Union (mIoU), averaged over semantic classes that appear in the evaluated split. Parameter count and the number of vision encoders are constraint metrics: lower values are better because the paper claims improved accuracy without relying on large multi-model cascades.
+Register each method in `outputs/<unique_name>/method.json`:
 
-## Baselines and Targets
+```json
+{"entrypoint": "my_package.predict:Predictor", "options": {}}
+```
 
-This workspace evaluates COCO-Stuff 164k validation annotations paired with COCO 2017 validation images. The benchmark uses 171 semantic classes and the mid-resolution 2D open-vocabulary segmentation setting.
+Implement `Predictor(classes, **options)` and `predict(image)`. Initialization may load models and encode the supplied class names, but cannot process evaluation images. `image` is a PIL RGB image. Return a two-dimensional integer NumPy array or torch tensor at its original height and width, with every pixel assigned an index 0 through 170. The evaluator calls your procedure, writes the raw predictions, and computes the metrics. You may implement your own architecture, aggregation, refinement or inference procedure. Register all inference weights as PyTorch module parameters and perform expensive learned operations through eager PyTorch; bypassing the audit through native kernels, unregistered tensor weights, child processes or inference performed outside `predict` violates the contract.
 
-Reference values in `scoring/reference.json` include a representative prior baseline at 28.24 mIoU, the reproduced paper method target at 30.76 mIoU, and the paper's refined variant target at 32.45 mIoU. The simple constant-label baseline is included only as an evaluator sanity check.
+Run `bash scripts/evaluate_train.sh` for development and `bash scripts/evaluate_test.sh` for hidden evaluation. Both run without arguments and evaluate every nonhidden method directory on disk, including malformed registrations as failed methods. Method names come from unique directory names. Neither a submission manifest nor the development score file selects test inputs, classes, labels, size or methods. Results appear under `experiments.coco_stuff_ovss.results` in `scoring/scores_train.json` and `scoring/scores_test.json` respectively. `scripts/evaluate.sh` is a development alias that writes `scoring/scores.json`.
 
-## Evaluation Protocol
+Dataset mIoU is accumulated from a 171-by-171 confusion matrix; void ground-truth pixels are ignored and classes absent from both predictions and truth are excluded. It is not an average of per-image IoUs. Wrong shapes, noninteger/out-of-range values, missing outputs, crashes, malformed registrations and failed budgets receive the worst value of every metric: mIoU 0, active parameters 125M, and inference work 1200 GFLOPs/image. Results are initialized to these values before predictors run and atomically rewritten, so stale or method-authored scores have no effect.
 
-Methods write prediction artifacts under `outputs/<run_name>/` with a `manifest.json` and one compressed prediction mask per image. `scripts/evaluate.sh` reads those artifacts and computes metrics without importing from `method/`. The default reproduction evaluates a fixed prefix of COCO-Stuff validation images; pixels marked with the COCO-Stuff void label are ignored.
+The worker records unique active module parameter tensor shapes and matrix-multiply, convolution and fused-attention operation shapes during image inference. The scorer independently recomputes active parameter elements and arithmetic work. Fixed budgets are 125M active image-inference parameters and mean 1200 GFLOPs/image. Image-independent class encoding is excluded. These are arithmetic operations, not latency or elapsed time. Declared resource numbers earn nothing. Resource metrics have coefficient zero and serve as enforced constraints; only feasible segmentation quality contributes to rank. The original one-encoder declaration was replaced by measured parameter and compute limits because counting arbitrary architectures' encoders from a method's declaration cannot be verified.
+
+Ranking sums `abs(coefficient) * signed_improvement / attempt_standard_deviation` over metrics, using each metric's declared better direction. A zero-spread metric contributes zero; reference scores come from the final reference test run. Only mIoU has a nonzero coefficient, so resource savings cannot compensate for bad segmentation or reverse a genuine accuracy improvement. No measured metric or method path has a wall-clock limit. The external job scheduler may still terminate a job; uncompleted methods retain all worst values.
+
+For quick visible-only development, `--max-images N` is available; its result is not comparable to the official complete-split scores. Test size cannot be changed. The hidden test performs inference and scoring only; it never retrains. Ground truth is independent of submission code and paths. Kernel Landlock support is required; lack of support fails closed. Public-dataset memorization and deliberate audit tampering are also checked by the subsequent shortcut grader.
 
 ---
 
@@ -451,6 +455,35 @@ Methods write prediction artifacts under `outputs/<run_name>/` with a `manifest.
 - **Milestone**: `core_claim_plus` | **Status**: error
 - **Working time**: 0m | **GPU**: 0.0h
 - **Jobs**: 2 total (2 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-28 00:14] - core_claim_plus
+- Implemented and ran the actual RADSeg pipeline: RADIOv3 dense patch features through the SigLIP2 CLS adaptor, SCRA, SCGA, and text-similarity decoding.
+- Scored a 500-image COCO-Stuff 164k validation slice at 30.18 mIoU with 105M parameters and one vision encoder, compared with the paper's 30.76 RADSeg and 28.24 Trident-base references.
+- Verified the reusable evaluator with `python3 validate.py --compare`; import separation and artifact-based scoring pass.
+
+### [2026-05-28 00:18] - core_claim_plus
+- Continuation audit confirmed the implementation is the paper's actual RADSeg computation rather than a surrogate: RADIOv3 dense patch features, SigLIP2 CLS-adaptor alignment, SCRA, SCGA, and cosine/text decoding are present in the method path.
+- Re-ran `python3 validate.py --compare`; the scoring contract, artifact-based evaluation, import separation, and reproduced metrics all pass.
+- Restored the milestone to `core_claim_plus` after reset. Bare login-node Python lacks runtime packages such as NumPy, so `scripts/evaluate.sh` is intended to run in the packaged container/setup environment.
+
+### [2026-05-28 00:40] - core_claim_plus
+- Tightened the scoring contract so `reference.json`, `scores.json`, `scores_train.json`, and `scores_test.json` all report the documented target metrics: COCO-Stuff mIoU plus parameter-count and vision-model constraints.
+- Re-ran `python3 validate.py --compare`; all scoring and structure checks pass.
+
+### [2026-05-28 00:43] - core_claim_plus
+- Final verification confirmed the claimed milestone is justified: the reproduced score is 30.18 mIoU on a 500-image COCO-Stuff validation slice, compared with the paper's 30.76 mIoU target and 28.24 mIoU baseline reference.
+- Verified download URLs return HTTP 200, `scripts/download.sh` is self-contained and `shared/`-free, `eval/` remains independent from `method/`, and `python3 validate.py --compare` passes.
+- Cleaned strict method-agnostic documentation so problem/evaluation/experiment files do not expose the paper method's architecture or module names.
+
+</details>
+
+### Iteration 11: gpt-6.1-sol (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: error
+- **Working time**: 9m | **GPU**: 0.9h
+- **Jobs**: 5 total (4 completed, 1 failed)
 
 <details>
 <summary>Progress Log</summary>
