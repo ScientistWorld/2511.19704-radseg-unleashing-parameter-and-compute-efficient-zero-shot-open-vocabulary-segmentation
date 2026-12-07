@@ -45,6 +45,9 @@ HERE = Path(__file__).resolve().parent
 IDS_FILE = HERE / "visible_ids.txt"
 CLASSES_FILE = HERE / "classes.txt"
 IMAGE_DIR = ROOT / "data" / "downloads" / "coco" / "val2017"
+# Scratch space for the per-method image copies (~0.4 GB each, deleted after
+# scoring).  On the workspace disk: container /tmp is too small.
+WORK_ROOT = Path(os.environ.get("RG_EVAL_WORKDIR", str(ROOT / "tmp" / "eval_work")))
 LABEL_DIR = ROOT / "data" / "downloads" / "coco_stuff164k" / "val2017"
 
 EXPERIMENT = "coco_stuff_ovss"
@@ -244,7 +247,8 @@ def main() -> int:
         st: dict = {"ok": False}
         if spec is not None:
             st["declared"] = {"param_count_M": spec["param_count_M"], "vision_models": spec["vision_models"]}
-            work = Path(tempfile.mkdtemp(prefix="coco_stuff_ovss_train_"))
+            WORK_ROOT.mkdir(parents=True, exist_ok=True)
+            work = Path(tempfile.mkdtemp(prefix="coco_stuff_ovss_train_", dir=WORK_ROOT))
             try:
                 images = work / "images"
                 images.mkdir()

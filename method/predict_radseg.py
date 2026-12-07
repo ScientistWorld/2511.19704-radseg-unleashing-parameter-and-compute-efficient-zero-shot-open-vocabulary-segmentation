@@ -25,7 +25,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-os.environ.setdefault("TORCH_HOME", str(ROOT / "data/downloads/torch"))
+# Always the workspace copy fetched by scripts/download.sh (a job may preset TORCH_HOME).
+os.environ["TORCH_HOME"] = str(ROOT / "data/downloads/torch")
 os.environ.setdefault("RADIO_REPO", str(ROOT / "method/RADIO-upstream"))
 os.environ.setdefault("SIGLIP2_SO400M_MODEL_DIR", str(ROOT / "data/downloads/siglip2-so400m-patch16-naflex"))
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
