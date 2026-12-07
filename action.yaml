@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
+action: pending
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Resubmit hardening check after fixing scratch space (container /tmp too small) and TORCH_HOME: reproduce reference, variants, shortcuts through the new hidden test, paired analysis (resumable harness)"
+notes: ""
