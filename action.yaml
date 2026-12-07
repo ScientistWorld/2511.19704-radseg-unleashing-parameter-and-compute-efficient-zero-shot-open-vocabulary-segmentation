@@ -1,4 +1,4 @@
 action: submit
 gpus: 1
 test: false
-notes: "Final hardening check (retry): audit now counts composite ops (linear/matmul/einsum/conv*) seen under inference_mode; budget 2000 GFLOPs/image. Smoke (20 visible imgs incl. RADSeg+ and over-compute audit check), isolated reference rerun, variants, shortcuts, paired analysis, validate."
+notes: "Follow-up: flip-only TTA variant (OOM'd in the final job due to a shared GPU) paired with a reference rerun on the hidden test; aggregates only, scoring/ untouched."
