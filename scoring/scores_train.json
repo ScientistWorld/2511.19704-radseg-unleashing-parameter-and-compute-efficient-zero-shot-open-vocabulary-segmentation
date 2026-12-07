@@ -1,21 +1,41 @@
 {
   "_meta": {
-    "slice": "train"
+    "slice": "train",
+    "n_images": 2500,
+    "num_classes": 171,
+    "failed_run_scores": {
+      "miou": 0.0
+    },
+    "output_root": "outputs"
   },
   "experiments": {
     "coco_stuff_ovss": {
       "_slice": "train",
-      "_split": "visible salted hash partition of prediction artifacts",
-      "results": {
+      "_split": "2500 visible COCO-Stuff val2017 images (eval/train/visible_ids.txt)",
+      "_status": {
         "constant_person": {
-          "miou": 0.0819519964533185,
-          "param_count_M": 0.0,
-          "vision_models": 0
+          "ok": false,
+          "declared": {
+            "param_count_M": 0.0,
+            "vision_models": 0
+          },
+          "error": "evaluation error: OSError: [Errno 28] No space left on device: '/home/user/data/downloads/coco/val2017/000000035197.jpg' -> '/tmp/coco_stuff_ovss_train_g9made7o/images/img_00415.jpg'"
         },
         "radseg": {
-          "miou": 28.200700122650012,
-          "param_count_M": 105.0,
-          "vision_models": 1
+          "ok": false,
+          "declared": {
+            "param_count_M": 105.0,
+            "vision_models": 1
+          },
+          "error": "evaluation error: OSError: [Errno 28] No space left on device: '/home/user/data/downloads/coco/val2017/000000035197.jpg' -> '/tmp/coco_stuff_ovss_train_7fqlfsno/images/img_00415.jpg'"
+        }
+      },
+      "results": {
+        "constant_person": {
+          "miou": 0.0
+        },
+        "radseg": {
+          "miou": 0.0
         }
       }
     }
