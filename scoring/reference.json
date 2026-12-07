@@ -18,7 +18,7 @@
         "gflops": {
           "higher_is_better": false,
           "coefficient": 0.0,
-          "description": "Mean matrix-multiply (including linear, matmul, einsum), attention and convolution arithmetic per image in billions of floating-point operations, recomputed from evaluator-recorded operation shapes. Hard budget 2000 (about 3.5x the reference; admits the paper's mask-refined RADSeg+); failed methods receive 2000. Audited constraint with coefficient 0. No wall-clock measurement anywhere."
+          "description": "Mean matrix-multiply (including linear, matmul, einsum), attention and convolution arithmetic per image in billions of floating-point operations, recomputed from evaluator-recorded operation shapes. Hard budget 2000 (about 2.5x the reference's 807; the paper's mask-refined RADSeg+ measures 1768); failed methods receive 2000. Audited constraint with coefficient 0. No wall-clock measurement anywhere."
         }
       },
       "_note": "The paper's own full-5000-image numbers are kept unchanged under _paper_results and _paper_resources; the gym scores disjoint 2500-image halves, so results.* hold this gym's measured reference from the final isolated hidden-test run (scripts/reproduce.sh), not paper numbers. Resource coefficients are zero: the budgets are enforced as pass/fail constraints before accuracy is awarded, so resource savings can neither offset a failed task nor reverse a genuine accuracy gain.",

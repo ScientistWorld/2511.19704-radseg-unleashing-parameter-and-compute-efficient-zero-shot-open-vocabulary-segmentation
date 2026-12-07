@@ -115,3 +115,8 @@ This final `core_claim_plus` result is within 0.58 mIoU of the paper's 30.76 mIo
 ## Final hardening pass (2026-12-07)
 
 Read the paper and REDTEAM report; no REVIEW.md exists. Preserved the enlarged real-data split and the paper's actual algorithm. Applied all final fixes together: kernel denial of test-label and git-history reads during predictors; evaluator-owned inference and shape tracing; measured parameter/compute budgets; full failed-run metrics and discovery of malformed registrations; immutable visible ground truth; no method timeout; released resize semantics; current method-free task/scoring documentation. The kernel access probe and `python3 validate.py --post-design` pass. A single sequential GPU job will rerun the final reference, better/weaker/seed variants, expensive augmentation and the fixed shortcuts. Aggregate conclusions in HARDENING.md will be completed after that job. System-masked README.md and manifest.json and pre-existing trajectory removals were left untouched.
+
+### [2026-12-07] - core_claim_plus (hardening, final iteration)
+- Enforced the paper's mid input-resolution limit (shorter side 448) in both evaluators; `predict(image, output_size)`.
+- Found and fixed a compute-audit undercount: under `inference_mode`, composite ops (`linear`, `matmul`, `einsum`, `conv2d`, ...) were never counted, so the reference measured 82.8 instead of 807 GFLOPs/image. Budget set to 2000 GFLOPs/image (paper's RADSeg+ = 1768 fits; 8-pass augmentation = 8118 fails).
+- Final isolated reference: hidden 30.932 mIoU, visible 30.526, 105.8M params, 807 GFLOPs. RADSeg+ +1.75 [1.59, 1.96]; no SCRA/SCGA −3.23. All replayed shortcuts fail or score as the constant baseline. See HARDENING.md.

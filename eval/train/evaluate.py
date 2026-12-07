@@ -38,7 +38,7 @@ SLICE = "train"
 NUM_CLASSES = 171
 IGNORE = 255
 # Compute budget (mean matrix/attention/convolution GFLOPs per image): about
-# 3.5x the reference's arithmetic.  It admits the paper's heavier efficient
+# 2.5x the reference's arithmetic (807).  It admits the paper's heavier efficient
 # configuration (mask-refined variant) with margin and excludes
 # compute-for-accuracy brute force such as many-pass test-time augmentation.
 MAX_GFLOPS = 2000.0

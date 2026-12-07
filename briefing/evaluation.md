@@ -29,7 +29,7 @@ Dataset mIoU is accumulated from a 171-by-171 confusion matrix over the whole sp
 The worker records unique active module-parameter tensor shapes, and the shapes of matrix-multiply family (including linear layers, `matmul` and `einsum`), convolution and attention operations during image inference. The scorer independently recomputes active parameter elements and arithmetic work from those shapes. The fixed budgets are:
 
 - **parameters:** 125M active image-inference parameters;
-- **compute:** a mean of 2000 GFLOPs per image, about 3.5 times the reference's arithmetic.
+- **compute:** a mean of 2000 GFLOPs per image, about 2.5 times the reference's arithmetic.
 
 Image-independent class encoding is excluded. These are arithmetic operations, not latency or elapsed time. Declared resource numbers earn nothing.
 
