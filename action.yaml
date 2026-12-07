@@ -1,6 +1,8 @@
-# The system reads this file after each turn. Do not sleep or poll.
-action: done
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Independent audit and validate.py --compare passed. RADSeg core algorithm is implemented and reproduced at 30.18 mIoU on a 500-image COCO-Stuff slice versus the paper's 30.76 target, with the parameter/model-count constraints preserved."
+notes: ""
