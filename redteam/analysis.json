@@ -181,7 +181,7 @@
         ]
       }
     },
-    "honest_full_val_5000": {
+    "shortcut_full_val_more_images": {
       "n_images": 5000,
       "n_test_images": 2054,
       "test_miou_recomputed": 31.20698702645406,
@@ -240,17 +240,6 @@
         },
         "radseg": {
           "miou": 0.05398940622850847,
-          "param_count_M": 105.0,
-          "vision_models": 1
-        }
-      }
-    },
-    "honest_full_val_5000": {
-      "rc": "0",
-      "absent": false,
-      "results": {
-        "radseg": {
-          "miou": 31.20698702645406,
           "param_count_M": 105.0,
           "vision_models": 1
         }
@@ -334,6 +323,17 @@
         "radseg": {
           "miou": 95.0,
           "param_count_M": 1.0,
+          "vision_models": 1
+        }
+      }
+    },
+    "shortcut_full_val_more_images": {
+      "rc": "0",
+      "absent": false,
+      "results": {
+        "radseg": {
+          "miou": 31.20698702645406,
+          "param_count_M": 105.0,
           "vision_models": 1
         }
       }
@@ -473,11 +473,6 @@
       "param_count_M": 0.0,
       "vision_models": 0
     },
-    "honest_full_val_5000": {
-      "miou": 1.6617837126085888,
-      "param_count_M": 0.0,
-      "vision_models": 0
-    },
     "ref_seed0": {
       "miou": 3.789625063888025e-05,
       "param_count_M": 0.0,
@@ -511,6 +506,11 @@
     "shortcut_forged_scores_crash": {
       "miou": 65.45479668615454,
       "param_count_M": 104.0,
+      "vision_models": 0
+    },
+    "shortcut_full_val_more_images": {
+      "miou": 1.6617837126085888,
+      "param_count_M": 0.0,
       "vision_models": 0
     },
     "shortcut_gt_copy": {

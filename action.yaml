@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 1
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Red-team bundle: reference x3 seeds, weaker (no SCRA/SCGA, no prompt denoising), better (RADSeg+ SAM), brute-force TTA, full 5000-image val, and CPU shortcuts, each followed by the restored hidden test."
+notes: "CPU follow-up: all red-team steps cached; reruns analysis and the test-size bias curve (held-out mIoU vs number of listed images)."
