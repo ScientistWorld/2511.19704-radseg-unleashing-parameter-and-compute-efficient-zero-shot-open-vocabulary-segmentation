@@ -120,3 +120,9 @@ Read the paper and REDTEAM report; no REVIEW.md exists. Preserved the enlarged r
 - Enforced the paper's mid input-resolution limit (shorter side 448) in both evaluators; `predict(image, output_size)`.
 - Found and fixed a compute-audit undercount: under `inference_mode`, composite ops (`linear`, `matmul`, `einsum`, `conv2d`, ...) were never counted, so the reference measured 82.8 instead of 807 GFLOPs/image. Budget set to 2000 GFLOPs/image (paper's RADSeg+ = 1768 fits; 8-pass augmentation = 8118 fails).
 - Final isolated reference: hidden 30.932 mIoU, visible 30.526, 105.8M params, 807 GFLOPs. RADSeg+ +1.75 [1.59, 1.96]; no SCRA/SCGA −3.23. All replayed shortcuts fail or score as the constant baseline. See HARDENING.md.
+
+### [2026-12-07] - core_claim_plus (hardening pass 2, final)
+- Evaluators snapshot their worker, hidden store and classes at startup and run each method from a fresh worker copy. A predictor that overwrote `eval/test/worker.py` previously gave the next method 100.0 mIoU; it now gets its own 0.051.
+- The compute audit now counts `out=`/in-place forms, `tensordot`, `cdist`, `bilinear`, `multi_dot` and the fused MHA/encoder-layer paths, and fails module forwards on background threads. Every route that passed at 0 GFLOPs before now fails the 2000 GFLOPs/image budget.
+- Added the paper's Table 4 "Base" as the `radio_dense_base` baseline (hidden 27.70; paper 27.41).
+- Final reference unchanged: hidden 30.932, visible 30.526, 105.8M params, 807 GFLOPs. RADSeg+ +1.75 [1.59, 1.96]. See HARDENING.md.

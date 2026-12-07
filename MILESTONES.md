@@ -23,5 +23,9 @@
 - Verified download URLs return HTTP 200, `scripts/download.sh` is self-contained and `shared/`-free, `eval/` remains independent from `method/`, and `python3 validate.py --compare` passes.
 - Cleaned strict method-agnostic documentation so problem/evaluation/experiment files do not expose the paper method's architecture or module names.
 
+### [2026-12-07] - core_claim_plus (final hardening)
+- Hidden test (2500 COCO-Stuff val2017 images): RADSeg 30.93 mIoU at 105.8M params / 807 GFLOPs per image; paper's RADSeg+ 32.69 (+1.75, paired CI [1.59, 1.96]); paper's "Base" 27.70; constant 0.05. Same order as the paper (27.41 < 30.76 < 32.45).
+- Evaluator hardened against run-time worker overwrite and uncounted compute routes; see HARDENING.md.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

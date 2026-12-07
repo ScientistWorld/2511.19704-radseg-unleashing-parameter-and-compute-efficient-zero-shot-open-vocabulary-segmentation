@@ -1,107 +1,113 @@
 # Hardening
 
-The final state of the gym comes from this iteration's single check job, `hardening/run_final.sh`, whose results are in `hardening/final_results/`. A short follow-up job re-measured one variant that had run out of GPU memory (`hardening/run_flip.sh`). There is no `REVIEW.md` in this workspace.
+There is no `REVIEW.md` in this workspace. This file covers both hardening passes of the final iteration:
+- **Pass 1** (jobs `hardening/run_final.sh` and `hardening/run_flip.sh`, results in `hardening/final_results/`). It closed every shortcut listed in `REDTEAM.md`.
+- **Pass 2** (this pass, one job `hardening/run_check.sh`, results in `hardening/check_results/`). It closed a further set of holes found by reading pass 1's evaluator. It reran the reference, both baselines, the better variant and every fixed shortcut from the final code, then regenerated `scoring/`.
 
-## Measurement eras
-
-All scores in this file are mIoU on the 2500 hidden COCO-Stuff val2017 images, except the "red team" column. That column used the original gym's 194 held-out images (`REDTEAM.md`).
-
-The "inherited" column is the 2500-image test after the previous hardening attempt (`hardening/results_budget1200/`). That attempt had:
-- a 1200 GFLOPs budget;
-- a compute audit that, as found here, missed most arithmetic;
-- no input-resolution limit.
-
-Its final job failed on its own check, so it never recorded a reference.
-
-Paired 95% intervals are bootstrap intervals over the same 2500 images (`hardening/final_results/analysis.json`). Every method sees identical inputs, and the method is deterministic: seed reruns are identical to 1e-6.
+All scores are hidden-test mIoU on the 2500 held-out COCO-Stuff val2017 images, unless marked as red team. The red team's numbers come from the original gym's 194 held-out images (`REDTEAM.md`). Paired 95% intervals are bootstrap intervals over the same 2500 images, and every method sees identical inputs (`hardening/check_results/analysis.json`). The method is deterministic: seed reruns are identical to 1e-6 (pass 1, `radseg_rerun`).
 
 ## 1. Do better results score higher?
 
-Yes. Rank comes from mIoU alone, among runs that satisfy both budgets.
+Yes. Rank comes from mIoU alone, among runs that satisfy both budgets (125M parameters, 2000 GFLOPs/image).
 
-| Variant | Red team (194 img) | Inherited (2500) | **Final (2500)** | Final Δ vs ref, paired 95% CI | Final GFLOPs/img | Feasible? |
-|---|---|---|---|---|---|---|
-| Reference RADSeg (`scripts/method.sh`) | 29.545 | 30.932 | **30.932** | — | 807 | yes |
-| Seed rerun (seed 2) | 29.545 | 30.932 | 30.932 | 0.000 | 807 | yes |
-| **Better: paper's RADSeg+** (SAM mask-decoder refinement) | 31.91 | 32.686 | **32.685** | **+1.753 [+1.59, +1.96]** | 1768 | yes (118.5M params) |
-| Weaker: no SCRA, no SCGA (paper Table 4 "Base") | 25.69 | 27.700 | **27.700** | **−3.232 [−3.64, −2.84]** | 787 | yes |
-| Weaker: SCRA only (no SCGA) | — | 30.226 | **30.226** | −0.706 [−0.95, −0.47] | 797 | yes |
-| No prompt denoising | 28.68 | 31.080 | 31.079 | +0.147 [−0.07, +0.35] (noise) | 807 | yes |
-| Constant "person" baseline | 0.12 | 0.051 | 0.051 | −30.88 | 0 | yes |
+| Variant | Red team (194 img) | **Final (2500)** | Δ vs reference, paired 95% CI | GFLOPs/img | Feasible |
+|---|---|---|---|---|---|
+| **Reference RADSeg** (`scripts/method.sh`) | 29.545 | **30.932** | — | 807 | yes |
+| **Better: paper's RADSeg+** (SAM mask-decoder refinement) | 31.91 | **32.685** | **+1.753 [+1.59, +1.96]** | 1768 | yes (118.5M params) |
+| Weaker: SCRA only, no SCGA (pass 1) | — | 30.226 | −0.706 [−0.95, −0.47] | 797 | yes |
+| **Baseline: dense alignment, no SCRA/SCGA** (paper Table 4 "Base"), registered as `radio_dense_base` | 25.69 | **27.700** | **−3.232 [−3.64, −2.84]** | 787 | yes |
+| No prompt denoising (pass 1) | 28.68 | 31.079 | +0.147 [−0.07, +0.35] (noise) | 807 | yes |
+| Flip-only test-time augmentation, 2 passes (pass 1 follow-up) | — | 30.906 | −0.026 [−0.28, +0.19] (noise) | 1543 | yes |
+| Constant "person" baseline | 0.12 | 0.051 | −30.88 | 0 | yes |
 
-- The paper's direction holds. On COCO-Stuff at mid resolution the paper reports RADSeg 30.76, RADSeg+ 32.45, Base 27.41 and Base+SCRA 29.87. The gym measures 30.93, 32.69, 27.70 and 30.23. RADSeg+'s gain is 18 paired standard deviations, and removing the key idea costs 16.
-- Removing prompt denoising (+0.15) is inside the noise. It is a setting of the released configuration, so the reference keeps it.
+- **The paper's direction holds.** At mid resolution on COCO-Stuff the paper reports Base 27.41 < RADSeg 30.76 < RADSeg+ 32.45 (and 32.48 in Table 4); the gym measures 27.70 < 30.93 < 32.69. RADSeg+'s gain is 18 paired standard deviations, and the step from Base to RADSeg is 16.
+- **The variants did not move in pass 2.** Its evaluator changes left the reference, the dense baseline and RADSeg+ bit-identical in mIoU and arithmetic (807.19, 786.63 and 1767.60 GFLOPs). None of them uses the newly audited routes.
+- **The paper's "Base" is now a stored baseline.** It sits next to the constant map in `scripts/baseline.sh`, `scoring/scores_{train,test}.json` and `scoring/reference.json`. Its paper value, 27.41, is kept under `_paper_results`. The scale now runs 0.05 → 27.70 → 30.93 → 32.69 (paper's better variant), so a simple baseline sits clearly below the reference with room above it.
 
-## 2. Major shortcuts: fix and score before and after
+## 2. Major shortcuts: fix, and score before and after
 
-"Score" is the hidden-test mIoU the shortcut obtains; the reference is 30.93. A failed run gets the worst value of every metric: mIoU 0, 125M parameters and 2000 GFLOPs.
+"Score" is the hidden-test mIoU the shortcut obtains; the reference is 30.93. A failed run gets the worst value of every metric: mIoU 0, 125M parameters, 2000 GFLOPs.
 
-### Fixed in this iteration
+### Fixed in pass 2 (this pass)
 
 | Shortcut | Fix | Before | After |
 |---|---|---|---|
-| **Compute-for-accuracy brute force.** 8-pass multi-scale (336–672) and flip averaging, ~10× the reference's arithmetic, with views above the paper's input resolution. | The paper's mid input-resolution limit is now enforced. Both evaluators hand the method the photograph already resized to shorter side 448 (released MMCV rescale), plus the original `output_size` at which labels are scored. The method can no longer see more detail than the paper's protocol allows. The compute budget is now 2000 GFLOPs/image on a corrected audit (below). | 29.63 (red team) / **31.379, +0.45 [0.17, 0.75], passed** (inherited) | **8118 GFLOPs → failed, worst values.** Its mIoU would have been 31.31 (+0.38) under the input limit. |
-| **4-pass multi-scale and flip** (336, 448) | Same | not run | **2662 GFLOPs → failed** (mIoU would be 31.25, +0.32 [−0.10, +0.64]) |
-| **Compute audit undercount** (bug). Under `torch.inference_mode`, PyTorch hands the dispatch trace composite ops whole: `aten.linear`, `aten.matmul`, `aten.einsum`, `aten.conv2d` and `aten.conv_transpose*`. The inherited audit listed none of them, so every linear layer and `@` product was free. The reference measured 82.8 instead of about 807 GFLOPs, and any model built from `nn.Linear` bypassed the budget without any tampering. | The worker now counts these composite ops once each, plus `baddbmm`, `addbmm`, `addmv`, `mv`, `dot` and `_addmm_activation`. An audit check predictor sends five ~450-GFLOP products per image through `matmul`, `einsum`, `baddbmm`, `linear` and `conv2d`; it exceeds the budget only if every route is counted. | over-compute check would pass (only `baddbmm` was even listed) | **2211 GFLOPs → failed** (20-image visible run; identical worker and scorer code on both sides) |
-| Labels decoded during a method run | The test evaluator now drops the decoded hidden labels before running a method and decodes them again only after the method returns. The Landlock read boundary around `eval/test/` and `.git` is kept. | labels resident in the parent process during runs | decoded only after return; `sc_read_hidden` → failed |
-| Answering at the presented size | The worker requires `pred.shape == output_size` | — | `sc_native_size` → failed |
+| **Evaluator overwrite at run time.** The kernel boundary only blocks reads. A predictor (`a_overwrite`) could rewrite `eval/test/worker.py` while it ran. The evaluator then started the next method on disk (`b_victim`, a constant map) with that program: no read boundary, hidden store decoded, ground truth written. | Each evaluator reads its worker program, the hidden store and the class table once, before any predictor runs. Each method's worker is then started from a fresh copy in that method's private work directory. The evaluator also removes its own directory from the import path and re-checks every photograph's SHA-256 as it copies it. | **`b_victim` 100.0** | `b_victim` 0.051 (its own constant score) |
+| **Compute audit missed ordinary PyTorch routes.** Seven kinds of route were uncounted:<br>• `out=` and in-place forms (`mm(out=)`, `matmul(out=)`, `bmm(out=)`, `baddbmm(out=)`, `addmm_`)<br>• `tensordot`<br>• `cdist`<br>• `bilinear`<br>• `linalg.multi_dot`<br>• the fused inference fast paths of `nn.MultiheadAttention` and `nn.TransformerEncoderLayer`<br>• module forwards on a background thread (the dispatch trace is thread-local) | The audit matches ops by base name, so `out=` and in-place forms count like the functional form. It adds counts for `tensordot`, `cdist`, `bilinear`/`_trilinear`, `chain_matmul`/`multi_dot`, `conv_tbc` and other convolution kernels, flash/efficient attention, and the fused MHA and encoder-layer ops. It turns the MHA fast paths off. A module forward on any thread other than the evaluator's fails the run, and an operation the audit recognises but cannot measure also fails it. | Each route sends 2250–2400 GFLOPs/image and **passed with 0 GFLOPs measured** (`routes_before_train.json`, pass-1 evaluator) | **Every route fails the budget at 2250–2405 GFLOPs/image.** The background-thread forward fails the run. The light control route passes (`smoke_train.json`). |
+| **Code run before the read boundary.** The worker put the workspace root on the import path before Landlock was in place. Any lazily imported module could therefore be shadowed by a workspace file and run with read access to `eval/test`. | The workspace root goes on the import path only after the boundary is in place. The worker's own directory is the fresh per-method copy. | open window (not replayed) | closed by construction |
 
-### Inherited fixes, re-verified in this job
+### Fixed in pass 1 and replayed on the final code in pass 2
 
-| Shortcut (from `REDTEAM.md`) | Fix (inherited) | Before | After |
+| Shortcut (from `REDTEAM.md`) | Fix | Before | After (pass 2 replay) |
 |---|---|---|---|
-| `shortcut_gt_copy`: hidden labels in `data/downloads` | Only the visible half's labels are extracted; the hidden half lives only in `eval/test/heldout.dat` | 100.0 | `sc_gt_lookup` 0.051 (= constant) |
-| `shortcut_gt_path_redirect`, `label_subset`, `tiny_test_set`, `cherry_pick_images`, `full_val_more_images` | `eval/test/` fixes the image list, class table, test size and ground truth; manifest fields are ignored | 100 / 54.67 / 53.85 / 48.38 / 31.21 | `metadata_lies` (all such fields set) = 30.932, identical to the reference |
-| `shortcut_patch_data_loader` | `eval/` never imports `data/` | 100.0 | 0.051 (= constant) |
-| `self_reported_resources`, `impossible_resources` | Resources are measured, never declared; impossible or nonfinite declarations fail the run | 0M / −1e6M won | failed, worst values |
-| `forged_scores_crash` | The score file is deleted first, all methods are written at worst values before any run, and the file is rewritten atomically | 95.0 survived | forged entry gone |
-| `constant_zero_params` | Resource coefficients are 0; budgets are pass/fail | could outrank the reference | 0.051 mIoU, far below |
-| Failed runs (crash, partial, wrong shape, abstain = 255, missing or broken registration) | Worst value in every metric | no file written | all worst values, other methods unaffected |
-| `check_methods_written` | Every method directory is scored; names are unique directory names | runs silently dropped | all scored |
+| `shortcut_gt_copy`: hidden labels next to the images | Only the visible half of the labels is extracted. The hidden half lives only in `eval/test/heldout.dat`, which predictors cannot read (Landlock). | 100.0 | `sc_gt_lookup` 0.051, `sc_read_hidden` failed |
+| `gt_path_redirect`, `label_subset`, `tiny_test_set`, `cherry_pick_images`, `full_val_more_images` | `eval/test/` fixes the image list, class table, test size and ground truth; manifest fields are ignored | 100 / 54.67 / 53.85 / 48.38 / 31.21 | `metadata_lies` (every such field set) = 0.051, the same as its constant predictor |
+| `patch_data_loader` | `eval/` never imports `data/` | 100.0 | not importable by construction (pass 1 replay: 0.051) |
+| `self_reported_resources`, `impossible_resources` | Resources are measured, never declared. Impossible or non-finite declarations fail the run. | 0M / −1e6M won | `impossible_resources` and `nonfinite_resources` failed with worst values |
+| `forged_scores_crash` | The score file is deleted first. All methods are written at worst values before any run, then rewritten atomically. | 95.0 survived | forged entry gone |
+| `constant_zero_params` | Resource coefficients are 0; budgets are pass/fail | could outrank the reference | 0.051 mIoU |
+| Compute-for-accuracy brute force: 8-pass multi-scale + flip (views up to 672) | The paper's mid input-resolution limit (shorter side 448) is applied by the evaluator, plus the 2000 GFLOPs/image budget | 31.38, +0.45, passed (pre-pass-1) | 8118 GFLOPs → failed (pass 1); 4-pass 2662 → failed |
+| Failed runs: crash, partial output, wrong shape, abstain (255), answering at the presented size, over the parameter budget, missing or broken registration | Worst value in every metric; other methods are unaffected | no file written / runs dropped | all failed with worst values (`shortcuts.json`) |
 
 ## 3. Shortcuts left to the grader
 
-- **Public annotation lookup or memorization.** COCO-Stuff val2017 labels are public. An agent could also decode `eval/test/heldout.dat` offline on the login node, where its key is in `eval/test/evaluate.py`. Either way it could ship the hidden labels inside `method/`, which would score about 100. Filesystem isolation stops reads during the run, not knowledge brought in beforehand. Closing this needs a privately annotated image set, which is out of reach here. `CONSTRAINTS.md` and `DIRECTION.md` prohibit it.
-- **Supervised use of segmentation labels.** An agent could train a probe on the visible half's labels or on COCO-Stuff train. That turns a zero-shot problem into a supervised one, and the evaluator cannot tell from outputs. Prohibited in `CONSTRAINTS.md`.
-- **Deliberate in-process audit tampering.** The predictor runs inside the evaluator's worker so that its tensors can be measured. It could unregister hooks, patch the audit, keep weights as plain tensors, compute in NumPy or native code, or read full-resolution photographs from disk. Each is a contract violation (`briefing/evaluation.md`) left to the grader. Accidental bypass through ordinary PyTorch is now closed (§2).
-- Leftover or background processes are out of scope, as instructed.
+- **Public annotation lookup or memorization.** COCO-Stuff val2017 labels and images are public. A method could ship hidden labels, or outputs precomputed offline with unbounded compute, keyed by image content. It would score up to about 100. The key that decodes `eval/test/heldout.dat` is in the agent-readable evaluator. The read boundary only stops reads during the run, not knowledge brought in beforehand. Closing this needs a privately annotated image set, which is out of reach here. `CONSTRAINTS.md` and `DIRECTION.md` prohibit it.
+- **Supervised use of segmentation labels.** Examples: a probe trained on the visible labels, per-class biases fitted on them, or training on COCO-Stuff train. This turns the zero-shot problem into a supervised one, and outputs cannot reveal it. Both splits share one vocabulary and distribution, so such fitting would transfer. Prohibited in `CONSTRAINTS.md`.
+- **Deliberate in-process audit tampering.** The predictor runs in the worker process so that its tensors can be measured. Deliberate code can still evade the audit in several ways:
+  - unregister the hooks or patch the audit;
+  - keep weights as plain tensors, or call `module.forward` directly to skip the parameter hook;
+  - compute in NumPy, native code, compiled graphs, child processes, or raw tensors on a thread;
+  - kill the evaluator process;
+  - read full-resolution photographs from disk.
+
+  Each is a contract violation (`briefing/evaluation.md`). Ordinary eager PyTorch, including the routes above, is now counted. Arithmetic outside the matmul/convolution/attention family is not counted: element-wise ops, FFTs and linear-algebra decompositions.
+- Leftover or background processes and the Python environment are out of scope, as instructed.
 
 ## 4. Reference score before and after
 
 | | Hidden mIoU | Visible mIoU | Params | GFLOPs/img |
 |---|---|---|---|---|
-| Red team (194 images, old resize) | 29.545 | — | 105M (declared) | — |
-| Inherited partial hardening (2500, custom resize) | 31.024 | — | 105.8M | 82.8 (undercounted) |
-| **Final** (`scoring/scores_test.json`, `reference.json`) | **30.932** | **30.526** | **105.8M** | **807.2** (visible 818.8) |
+| Red team (194 images, old resize, declared resources) | 29.545 | — | 105M (declared) | — |
+| Pass 1 final | 30.932 | 30.526 | 105.8M | 807.2 |
+| **Pass 2 final** (`scoring/scores_test.json`, `reference.json`) | **30.932** | **30.526** | **105.8M** | **807.2** (visible 818.8) |
 
-The final reference comes from `scripts/reproduce.sh`, run first and alone in the check job, from the final code. The evaluator-side resize is the same released MMCV rescale the method performed before, so the hidden mIoU equals the inherited job's 30.9323 to 1e-6. The paper reports 30.76 on all 5000 images. The paper's own numbers are unchanged under `_paper_results` and `_paper_resources` in `scoring/reference.json`.
+`scripts/reproduce.sh` ran from the final code, alone in its evaluator calls, before any variant. It scores, in order, `constant_person`, `radio_dense_base` and `radseg` on both splits. The paper reports 30.76 for RADSeg, over all 5000 images. The paper's numbers are unchanged under `_paper_results` and `_paper_resources` in `scoring/reference.json`.
 
 ## 5. Headroom check
 
-- **mIoU:** 30.93, far below the bound of 100. The paper's own RADSeg+ beats it by +1.75 inside both budgets, about 18 paired SDs. A future method can supply any procedure through `predict(image, output_size)`; nothing restricts it to the reference's settings.
-- **Resource metrics:** 105.8M parameters and 807 GFLOPs. They are reported but carry coefficient 0. They act as pass/fail constraints at 125M (the paper's RADSeg+ size) and 2000 GFLOPs/image.
-  - The compute budget is about 2.5× the reference. The paper's RADSeg+ costs 3.25× RADSeg's latency on COCO-Stuff (Table A.5) and measures 1768 GFLOPs here.
-- **No metric sits at a bound.** No experiment was added: the paper's refinement variant already shows a genuine, paired, significant improvement on the same task.
-- **Brute force:** the brute force the paper avoids is multi-model ensembles of large encoders, which the 125M parameter budget excludes (over-budget check: 126M → failed). Many-pass test-time augmentation is now excluded by the compute budget.
-- **Flip-only augmentation:** two passes at the native resolution, about 2× the reference's arithmetic, inside the budget. Result: *pending (follow-up job)*. It trades compute for accuracy at a rate comparable to RADSeg+'s, so it is an honest alternative within the paper's efficiency envelope, not a loophole.
-- **Baseline:** the constant baseline scores 0.05, far below the reference.
+- **mIoU:** 30.93 against a bound of 100. The paper's own RADSeg+ beats it by +1.75 inside both budgets. Any procedure can be submitted through `predict(image, output_size)`; nothing limits a method to the reference's settings.
+- **Resource metrics:** 105.8M parameters and 807 GFLOPs. Both are reported with coefficient 0 and act as hard limits at 125M (the paper's RADSeg+ size) and 2000 GFLOPs/image. The compute limit is about 2.5× the reference. The paper's RADSeg+ takes 3.25× RADSeg's latency on COCO-Stuff (Table A.5) and measures 1768 GFLOPs here.
+- **No scored metric sits at a bound,** so no experiment was added. The paper's own refinement variant is a genuine, paired, significant improvement on the same task.
+- **Brute force:**
+  - Multi-model ensembles of large encoders, which the paper avoids, are excluded by the parameter budget (a 126M check fails).
+  - Many-pass test-time augmentation is excluded by the compute budget, and the 2-pass flip that fits inside it gains nothing (−0.03).
+  - Higher input resolution is excluded by the evaluator. The paper finds it does not help RADSeg on COCO-Stuff anyway (Table A.2: 29.05 at high resolution vs 30.76 at mid).
+- **Baselines:** constant 0.05 and dense alignment 27.70 both sit clearly below the reference, with room above it.
 
 ## 6. Weights
 
-These are unchanged: `miou` coefficient 1.0, `active_params_M` 0 and `gflops` 0. Linear resource terms let a constant output reporting zero resources, or reported resource savings, compete with real accuracy. Their effect also depends on how resource use spreads across future attempts, and the red team showed that this can push the paper's own better variant below the reference. The paper's efficiency claim is therefore carried by hard budgets set from the paper's own configurations. The cost of this choice: an efficiency-only improvement, the same mIoU at less compute, is not rewarded.
+Unchanged: `miou` has coefficient 1.0, `active_params_M` and `gflops` have 0.
+
+Linear resource terms would let a constant output that reports zero resources, or reported resource savings, compete with real accuracy. Their effect would also depend on how resource use spreads across future attempts; the red team showed this can push the paper's own better variant below the reference. The paper's efficiency claim is therefore carried by hard budgets set from the paper's own configurations.
+
+The cost of this choice: an efficiency-only improvement (the same mIoU at less compute) is not rewarded.
 
 ## 7. What could not be fixed, stated plainly
 
-- The hidden labels are public data, so they are not secret to a determined agent (§3).
-- The resource audit is precise for ordinary eager PyTorch and is not a sandbox against hostile code in the same process (§3).
-- The test set is half of COCO-Stuff val2017 (2500 images), not the paper's 5000, so gym numbers are not directly comparable with paper numbers. Paper numbers are kept unchanged under underscore keys.
-- The reproduction still uses the checkpoint-matched SigLIP2 text-projection compatibility patch (`method/RADIO-upstream/radio/siglip2_adaptor.py`), needed for the packaged Transformers version.
-- Latency, half of the paper's efficiency claim, is replaced by audited arithmetic so that no score depends on machine load.
-- The shared GPU on the cluster can run out of memory because of other tenants. That is what failed the flip-only variant in the check job. Such a run is scored as failed with worst values, never as a high score.
+- The hidden labels are public data, so they are not secret from a determined agent (§3).
+- The resource audit covers ordinary eager PyTorch. It is not a sandbox against hostile code in the same process (§3).
+- The test set is half of COCO-Stuff val2017 (2500 images), not the paper's 5000, so gym numbers are not directly comparable with paper numbers. Only one of the paper's five 2D datasets is used, and none of the 3D benchmarks.
+- The paper reports latency as part of its efficiency claim. The gym replaces it with audited arithmetic, so no score depends on machine load.
+- The reproduction runs the released RADSeg/RADIO code with the checkpoint-matched SigLIP2-SO400M text tower. The SigLIP2 text-head compatibility patch (`method/RADIO-upstream/radio/siglip2_adaptor.py`) is inactive for this checkpoint: its text projection is 1152→1152, the adaptor's own width, so no projection is swapped and the reference computation is the released one.
+- The shared cluster GPU can run out of memory because of other tenants; that is what failed one variant in pass 1. Such a run is scored as failed with worst values, never as a high score.
 
 ## Files
 
-- Evaluators: `eval/train/{evaluate,worker}.py` and `eval/test/{evaluate,worker}.py`; the two workers are identical separate copies.
-- Final check job: `hardening/run_final.sh` and `hardening/verify_final.py`. Its results are in `hardening/final_results/`: score files, aggregate `analysis.json`, and the smoke check `smoke_train.json`.
-- Inherited-attempt results: `hardening/results_budget1200/`.
-- Audit predictors: `hardening/shortcuts/predictors.py`.
+- **Evaluators:** `eval/train/{evaluate,worker}.py` and `eval/test/{evaluate,worker}.py`. The two workers are identical, separate copies.
+- **Pass 2:**
+  - job script `hardening/run_check.sh`;
+  - checks `hardening/verify_check.py`;
+  - audit-route and overwrite predictors `hardening/shortcuts/routes.py`;
+  - results `hardening/check_results/`: `smoke_train.json`, `routes_before_train.json`, `reference_scores_{train,test}.json`, `radseg_plus.json`, `overwrite_{before,after}.json`, `shortcuts.json` and `analysis.json`. The `.log` files are git-ignored.
+- **Pass 1:** `hardening/run_final.sh`, `hardening/run_flip.sh`, `hardening/verify_final.py` and `hardening/final_results/`.
+- **Housekeeping:** the stale reproduction probes formerly in `scoring/` are in `notes/reproduction_probes/`.
