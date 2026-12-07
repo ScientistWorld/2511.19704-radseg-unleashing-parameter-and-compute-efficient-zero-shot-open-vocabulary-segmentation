@@ -1,0 +1,5 @@
+# Heavy generated artifacts (prediction masks, copied outputs) stay out of git.
+_artifacts/
+*.npz
+*.png
+__pycache__/
