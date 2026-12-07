@@ -24,11 +24,16 @@
       "_note": "The paper's own full-5000-image numbers are kept unchanged under _paper_results and _paper_resources; the gym scores disjoint 2500-image halves, so results.* hold this gym's measured reference from the final isolated hidden-test run (scripts/reproduce.sh), not paper numbers. Resource coefficients are zero: the budgets are enforced as pass/fail constraints before accuracy is awarded, so resource savings can neither offset a failed task nor reverse a genuine accuracy gain.",
       "results": {
         "constant_person": {
-          "type": "baseline"
+          "type": "baseline",
+          "miou": 0.05070982693903594,
+          "active_params_M": 0.0,
+          "gflops": 0.0
         },
         "radseg": {
           "type": "proposed",
-          "miou": 31.024201413572072
+          "miou": 30.93227798667527,
+          "active_params_M": 105.805808,
+          "gflops": 807.1886135803903
         }
       },
       "_paper_results": {

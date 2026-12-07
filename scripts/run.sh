@@ -1,4 +1,5 @@
 #!/bin/bash
 set -e
 cd /home/user
-bash hardening/run_final.sh
+bash scripts/reproduce.sh
+python3 validate.py

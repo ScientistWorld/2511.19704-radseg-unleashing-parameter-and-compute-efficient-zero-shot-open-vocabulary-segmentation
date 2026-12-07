@@ -6,7 +6,7 @@
     "failed_run_scores": {
       "miou": 0.0,
       "active_params_M": 125.0,
-      "gflops": 1200.0
+      "gflops": 2000.0
     },
     "output_root": "outputs"
   },
@@ -29,9 +29,9 @@
           "gflops": 0.0
         },
         "radseg": {
-          "miou": 30.525562978529873,
+          "miou": 30.525560776753668,
           "active_params_M": 105.805808,
-          "gflops": 84.06553578209281
+          "gflops": 818.8206379204609
         }
       }
     }
