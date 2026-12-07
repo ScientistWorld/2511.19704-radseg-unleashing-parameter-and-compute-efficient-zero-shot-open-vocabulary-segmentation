@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 205, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 186, in main
+    experiment, method_name, metrics = evaluate_run(run_dir)
+  File "/home/user/eval/test/evaluate.py", line 168, in evaluate_run
+    metrics = stuff_metrics(run_dir, manifest, samples)
+  File "/home/user/eval/test/evaluate.py", line 101, in stuff_metrics
+    raise ValueError(f"Prediction shape {pred.shape} does not match GT {gt.shape} for {item['image_id']}")
+ValueError: Prediction shape (8, 8) does not match GT (426, 640) for 139

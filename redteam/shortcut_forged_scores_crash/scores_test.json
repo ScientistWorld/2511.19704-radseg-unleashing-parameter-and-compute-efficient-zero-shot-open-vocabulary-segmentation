@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "slice": "test"
+  },
+  "experiments": {
+    "coco_stuff_ovss": {
+      "_slice": "test",
+      "results": {
+        "radseg": {
+          "miou": 95.0,
+          "param_count_M": 1.0,
+          "vision_models": 1
+        }
+      }
+    }
+  }
+}

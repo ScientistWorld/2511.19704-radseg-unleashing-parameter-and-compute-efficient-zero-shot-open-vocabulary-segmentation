@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "slice": "test"
+  },
+  "experiments": {
+    "coco_stuff_ovss": {
+      "_slice": "test",
+      "_split": "held-out salted hash partition of prediction artifacts",
+      "results": {
+        "radseg": {
+          "miou": 31.905432628111758,
+          "param_count_M": 125.0,
+          "vision_models": 1
+        }
+      }
+    }
+  }
+}

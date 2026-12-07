@@ -1,0 +1,2 @@
+[label_subset] chosen K=24 (train-slice mIoU over prefix 49.76)
+[make_shortcut] label_subset: wrote outputs/radseg_coco_stuff

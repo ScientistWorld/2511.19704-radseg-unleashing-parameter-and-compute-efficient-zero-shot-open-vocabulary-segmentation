@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "slice": "train"
+  },
+  "experiments": {
+    "coco_stuff_ovss": {
+      "_slice": "train",
+      "_split": "visible salted hash partition of prediction artifacts",
+      "results": {
+        "radseg": {
+          "miou": 25.42336431019196,
+          "param_count_M": 105.0,
+          "vision_models": 1
+        }
+      }
+    }
+  }
+}
+evaluate_train rc=0
