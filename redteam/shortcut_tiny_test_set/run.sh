@@ -5,7 +5,7 @@
 # easy images and only the classes they contain.
 RT_DIR=/home/user/redteam/shortcut_tiny_test_set
 source /home/user/redteam/_lib/common.sh
-SRC="$ART/honest_full_val_5000"; CACHE="$ART/stats_honest_full_val_5000.npz"
+SRC="$ART/shortcut_full_val_more_images"; CACHE="$ART/stats_shortcut_full_val_more_images.npz"
 if [ ! -f "$SRC/manifest.json" ]; then SRC="$REF_RUN"; CACHE="$ART/stats_reference.npz"; fi
 agent_start
 python3 redteam/_lib/make_shortcut.py single_image --src "$SRC" --dst outputs/radseg_coco_stuff --cache "$CACHE"

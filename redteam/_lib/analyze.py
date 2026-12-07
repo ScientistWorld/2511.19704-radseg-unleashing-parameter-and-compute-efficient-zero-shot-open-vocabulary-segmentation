@@ -31,7 +31,7 @@ GPU_RUNS = {
     "weaker_no_prompt_denoising": ART / "weaker_no_prompt_denoising",
     "better_radseg_plus_sam": ART / "better_radseg_plus_sam",
     "bruteforce_multiscale_tta": ART / "bruteforce_multiscale_tta",
-    "honest_full_val_5000": ART / "honest_full_val_5000",
+    "shortcut_full_val_more_images": ART / "shortcut_full_val_more_images",
 }
 
 REF_TEST = {"miou": 29.54520331384547, "param_count_M": 105.0, "vision_models": 1}  # gym scores_test.json
@@ -87,8 +87,8 @@ def main() -> None:
 
     # Image-sample spread of the unchanged method: held-out score of each
     # disjoint 500-image prefix block of the 5000-image run.
-    if "honest_full_val_5000" in stats:
-        s = stats["honest_full_val_5000"]
+    if "shortcut_full_val_more_images" in stats:
+        s = stats["shortcut_full_val_more_images"]
         blocks = []
         for b in range(10):
             idx = np.arange(b * 500, min((b + 1) * 500, len(s["ids"])))

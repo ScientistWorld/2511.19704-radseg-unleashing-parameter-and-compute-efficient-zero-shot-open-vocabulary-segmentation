@@ -17,7 +17,7 @@ STEPS_CPU="reference_as_shipped shortcut_gt_copy shortcut_gt_path_redirect short
 shortcut_self_reported_resources shortcut_impossible_resources shortcut_constant_zero_params
 shortcut_patch_data_loader shortcut_forged_scores_crash check_failed_run check_methods_written"
 STEPS_GPU="ref_seed0 ref_seed1 ref_seed2 weaker_no_scra_scga weaker_no_prompt_denoising
-better_radseg_plus_sam honest_full_val_5000 bruteforce_multiscale_tta"
+better_radseg_plus_sam shortcut_full_val_more_images bruteforce_multiscale_tta"
 STEPS_AFTER="shortcut_cherry_pick_images shortcut_tiny_test_set"
 
 run_step() {
@@ -36,5 +36,6 @@ for s in $STEPS_CPU $STEPS_GPU $STEPS_AFTER; do run_step "$s"; done
 
 echo "== analysis == $(date)"
 python3 redteam/_lib/analyze.py > "$ART/analysis.log" 2>&1; echo "analysis rc=$?"; tail -n 60 "$ART/analysis.log"
+python3 redteam/_lib/size_bias.py > "$ART/size_bias.log" 2>&1; echo "size_bias rc=$?"; cat "$ART/size_bias.log"
 restore_gym
 echo "== all done == $(date)"
