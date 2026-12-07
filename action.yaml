@@ -1,4 +1,8 @@
-action: submit
-gpus: 1
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: pending
+gpus: 0
 test: false
-notes: "Follow-up: flip-only TTA variant (OOM'd in the final job due to a shared GPU) paired with a reference rerun on the hidden test; aggregates only, scoring/ untouched."
+milestone: core_claim_plus
+notes: ""
