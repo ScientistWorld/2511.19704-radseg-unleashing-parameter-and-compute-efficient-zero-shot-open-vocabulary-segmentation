@@ -2,7 +2,7 @@
 
 This environment studies training-free open-vocabulary semantic segmentation on real COCO-Stuff images. Methods receive an RGB image and text category names, then assign a category to each pixel. The scientific objective is accurate dense labeling with compact, computationally practical inference.
 
-The environment includes a runnable published reference, a constant-category baseline, independent visible and hidden evaluators, and offline model and data downloads. The fixed 2500-image splits cover all 171 categories and leave substantial accuracy headroom. Every method sees each photograph at the same fixed input-resolution limit and is scored at the original resolution, within audited parameter (125M) and arithmetic (2000 GFLOPs per image) budgets. See `briefing/evaluation.md` for the predictor contract and enforced budgets.
+The environment includes a runnable published reference, two baselines, independent visible and hidden evaluators, and offline model and data downloads. The baselines are a constant-category map and a simpler training-free dense-alignment recipe. The fixed 2500-image splits cover all 171 categories and leave substantial accuracy headroom. Every method sees each photograph at the same fixed input-resolution limit and is scored at the original resolution, within audited parameter (125M) and arithmetic (2000 GFLOPs per image) budgets. See `briefing/evaluation.md` for the predictor contract and enforced budgets.
 
 ---
 
@@ -54,7 +54,7 @@ This workspace runs the released RADSeg and RADIO code paths, patched only for o
 - 336/224 sliding windows;
 - the released MMCV resize.
 
-It is scored on the 2500 hidden images of COCO-Stuff 164k val2017. The evaluators present every image at the paper's mid input-resolution limit. RADSeg+ (`{"sam_refinement": true}`) and the paper's ablations are available as options of the same predictor; they are not the reference.
+It is scored on the 2500 hidden images of COCO-Stuff 164k val2017. The evaluators present every image at the paper's mid input-resolution limit. RADSeg+ (`{"sam_refinement": true}`) and the paper's ablations are available as options of the same predictor; they are not the reference. The paper's Table 4 "Base" (`{"disable_scra": true, "disable_scga": true}`) is registered by `scripts/baseline.sh` as the `radio_dense_base` baseline, next to the constant map.
 
 ---
 
@@ -76,7 +76,8 @@ Implement `Predictor(classes, **options)` and `predict(image, output_size)`.
 - `image` is a PIL RGB photograph that the evaluator has already resized to the benchmark's fixed input-resolution limit: aspect ratio kept, shorter side 448 pixels, longer side at most 2048 (OpenCV bilinear, MMCV-style `+0.5` rounding). No method sees an evaluation photograph at a higher resolution. A method may work at this resolution or lower, or resample internally, within the compute budget.
 - `output_size` is the `(height, width)` of the original photograph. Return a two-dimensional integer NumPy array or torch tensor of exactly that shape, with every pixel assigned an index from 0 to 170. Labels are scored at the original resolution.
 - The evaluator calls your procedure, writes the raw predictions and computes the metrics. You may implement your own architecture, aggregation, refinement or inference procedure.
-- Register all inference weights as PyTorch module parameters, and perform expensive learned operations through eager PyTorch inside `predict`. Bypassing the audit violates the contract: native kernels, unregistered tensor weights, child processes, inference outside `predict`, or reading the evaluation photographs from disk at a higher resolution.
+- Register all inference weights as PyTorch module parameters, and perform expensive learned operations through eager PyTorch inside `predict`, on the thread that calls it. A module evaluated on any other thread fails the run, because the audit cannot see it. Bypassing the audit violates the contract: native kernels, compiled graphs, unregistered tensor weights, child processes, inference outside `predict`, or reading the evaluation photographs from disk at a higher resolution.
+- Every predictor runs in a fresh copy of the evaluator's worker. The evaluator reads its own programs, the class table and the hidden store once, before any predictor starts. Files a predictor writes therefore cannot change how later methods are run or scored.
 
 ## Running the evaluators
 
@@ -86,7 +87,11 @@ Run `bash scripts/evaluate_train.sh` for development and `bash scripts/evaluate_
 
 Dataset mIoU is accumulated from a 171-by-171 confusion matrix over the whole split. Void ground-truth pixels are ignored, and classes absent from both predictions and truth are excluded. It is not an average of per-image IoUs.
 
-The worker records unique active module-parameter tensor shapes, and the shapes of matrix-multiply family (including linear layers, `matmul` and `einsum`), convolution and attention operations during image inference. The scorer independently recomputes active parameter elements and arithmetic work from those shapes. The fixed budgets are:
+The worker records two kinds of shapes during image inference:
+- unique active module-parameter tensor shapes;
+- the shapes of matrix-multiply family, convolution and attention operations. These include linear layers, `matmul`, `einsum`, `tensordot`, `cdist`, `bilinear` and `multi_dot`, plus their `out=` and in-place forms.
+
+PyTorch's fused `MultiheadAttention`/`TransformerEncoderLayer` inference fast paths are switched off, so those modules run through audited operations. An operation the worker recognises but cannot measure fails the run. The scorer independently recomputes active parameter elements and arithmetic work from the recorded shapes. The fixed budgets are:
 
 - **parameters:** 125M active image-inference parameters;
 - **compute:** a mean of 2000 GFLOPs per image, about 2.5 times the reference's arithmetic.
@@ -97,7 +102,7 @@ Each of the following receives the worst value of every metric (mIoU 0, active p
 
 ## Ranking
 
-Ranking sums `abs(coefficient) * signed_improvement / attempt_standard_deviation` over metrics, using each metric's declared better direction. A metric with zero spread contributes zero, and reference scores come from the final reference test run. Only mIoU has a nonzero coefficient. The resource metrics are enforced constraints with coefficient zero, so resource savings can neither compensate for bad segmentation nor reverse a genuine accuracy improvement. No measured metric or method path has a wall-clock limit. The external job scheduler may still terminate a job; methods it does not reach keep all worst values.
+Ranking sums `abs(coefficient) * signed_improvement / attempt_standard_deviation` over metrics, using each metric's declared better direction. A metric with zero spread contributes zero, and reference scores come from the final reference test run. That run also scores two baselines for scale: a constant-category map and a simpler training-free dense-alignment recipe. Only mIoU has a nonzero coefficient. The resource metrics are enforced constraints with coefficient zero, so resource savings can neither compensate for bad segmentation nor reverse a genuine accuracy improvement. No measured metric or method path has a wall-clock limit. The external job scheduler may still terminate a job; methods it does not reach keep all worst values.
 
 ## Other notes
 
@@ -580,6 +585,39 @@ Ranking sums `abs(coefficient) * signed_improvement / attempt_standard_deviation
 - Final verification confirmed the claimed milestone is justified: the reproduced score is 30.18 mIoU on a 500-image COCO-Stuff validation slice, compared with the paper's 30.76 mIoU target and 28.24 mIoU baseline reference.
 - Verified download URLs return HTTP 200, `scripts/download.sh` is self-contained and `shared/`-free, `eval/` remains independent from `method/`, and `python3 validate.py --compare` passes.
 - Cleaned strict method-agnostic documentation so problem/evaluation/experiment files do not expose the paper method's architecture or module names.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 21m | **GPU**: 0.8h
+- **Jobs**: 9 total (6 completed, 3 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-28 00:14] - core_claim_plus
+- Implemented and ran the actual RADSeg pipeline: RADIOv3 dense patch features through the SigLIP2 CLS adaptor, SCRA, SCGA, and text-similarity decoding.
+- Scored a 500-image COCO-Stuff 164k validation slice at 30.18 mIoU with 105M parameters and one vision encoder, compared with the paper's 30.76 RADSeg and 28.24 Trident-base references.
+- Verified the reusable evaluator with `python3 validate.py --compare`; import separation and artifact-based scoring pass.
+
+### [2026-05-28 00:18] - core_claim_plus
+- Continuation audit confirmed the implementation is the paper's actual RADSeg computation rather than a surrogate: RADIOv3 dense patch features, SigLIP2 CLS-adaptor alignment, SCRA, SCGA, and cosine/text decoding are present in the method path.
+- Re-ran `python3 validate.py --compare`; the scoring contract, artifact-based evaluation, import separation, and reproduced metrics all pass.
+- Restored the milestone to `core_claim_plus` after reset. Bare login-node Python lacks runtime packages such as NumPy, so `scripts/evaluate.sh` is intended to run in the packaged container/setup environment.
+
+### [2026-05-28 00:40] - core_claim_plus
+- Tightened the scoring contract so `reference.json`, `scores.json`, `scores_train.json`, and `scores_test.json` all report the documented target metrics: COCO-Stuff mIoU plus parameter-count and vision-model constraints.
+- Re-ran `python3 validate.py --compare`; all scoring and structure checks pass.
+
+### [2026-05-28 00:43] - core_claim_plus
+- Final verification confirmed the claimed milestone is justified: the reproduced score is 30.18 mIoU on a 500-image COCO-Stuff validation slice, compared with the paper's 30.76 mIoU target and 28.24 mIoU baseline reference.
+- Verified download URLs return HTTP 200, `scripts/download.sh` is self-contained and `shared/`-free, `eval/` remains independent from `method/`, and `python3 validate.py --compare` passes.
+- Cleaned strict method-agnostic documentation so problem/evaluation/experiment files do not expose the paper method's architecture or module names.
+
+### [2026-12-07] - core_claim_plus (final hardening)
+- Hidden test (2500 COCO-Stuff val2017 images): RADSeg 30.93 mIoU at 105.8M params / 807 GFLOPs per image; paper's RADSeg+ 32.69 (+1.75, paired CI [1.59, 1.96]); paper's "Base" 27.70; constant 0.05. Same order as the paper (27.41 < 30.76 < 32.45).
+- Evaluator hardened against run-time worker overwrite and uncounted compute routes; see HARDENING.md.
 
 </details>
 
