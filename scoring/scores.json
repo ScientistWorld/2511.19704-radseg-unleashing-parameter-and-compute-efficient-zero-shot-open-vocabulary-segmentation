@@ -14,28 +14,28 @@
       "_split": "2500 visible COCO-Stuff val2017 images (eval/train/visible_ids.txt)",
       "_status": {
         "constant_person": {
-          "ok": false,
+          "ok": true,
           "declared": {
             "param_count_M": 0.0,
             "vision_models": 0
           },
-          "error": "evaluation error: OSError: [Errno 28] No space left on device: '/home/user/data/downloads/coco/val2017/000000035197.jpg' -> '/tmp/coco_stuff_ovss_train_g9made7o/images/img_00415.jpg'"
+          "predict_seconds_unscored": 5.3
         },
         "radseg": {
-          "ok": false,
+          "ok": true,
           "declared": {
             "param_count_M": 105.0,
             "vision_models": 1
           },
-          "error": "evaluation error: OSError: [Errno 28] No space left on device: '/home/user/data/downloads/coco/val2017/000000035197.jpg' -> '/tmp/coco_stuff_ovss_train_7fqlfsno/images/img_00415.jpg'"
+          "predict_seconds_unscored": 245.4
         }
       },
       "results": {
         "constant_person": {
-          "miou": 0.0
+          "miou": 0.05183564645919437
         },
         "radseg": {
-          "miou": 0.0
+          "miou": 30.399223354564057
         }
       }
     }

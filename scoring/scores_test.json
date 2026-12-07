@@ -14,28 +14,28 @@
       "_split": "2500 hidden COCO-Stuff val2017 images; methods are run here on anonymised copies",
       "_status": {
         "constant_person": {
-          "ok": false,
+          "ok": true,
           "declared": {
             "param_count_M": 0.0,
             "vision_models": 0
           },
-          "error": "evaluation error: OSError: [Errno 28] No space left on device: '/home/user/data/downloads/coco/val2017/000000372307.jpg' -> '/tmp/coco_stuff_ovss_test_gta_z7dr/images/img_00415.jpg'"
+          "predict_seconds_unscored": 4.7
         },
         "radseg": {
-          "ok": false,
+          "ok": true,
           "declared": {
             "param_count_M": 105.0,
             "vision_models": 1
           },
-          "error": "evaluation error: OSError: [Errno 28] No space left on device: '/home/user/data/downloads/coco/val2017/000000372307.jpg' -> '/tmp/coco_stuff_ovss_test_9um_x78i/images/img_00415.jpg'"
+          "predict_seconds_unscored": 242.0
         }
       },
       "results": {
         "constant_person": {
-          "miou": 0.0
+          "miou": 0.05070982693903594
         },
         "radseg": {
-          "miou": 0.0
+          "miou": 31.024201413572072
         }
       }
     }
