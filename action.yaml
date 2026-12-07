@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Final hardening check: smoke of new audit routes (before/after), reference + 2 baselines on both splits (reproduce.sh), RADSeg+ paired on hidden test, worker-overwrite replay before/after, shortcut replay, analysis, verify, validate (~2.5 h)"

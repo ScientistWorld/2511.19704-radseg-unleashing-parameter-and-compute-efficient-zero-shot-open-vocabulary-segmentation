@@ -18,6 +18,9 @@
         "constant_person": {
           "ok": true
         },
+        "radio_dense_base": {
+          "ok": true
+        },
         "radseg": {
           "ok": true
         }
@@ -27,6 +30,11 @@
           "miou": 0.05070982693903594,
           "active_params_M": 0.0,
           "gflops": 0.0
+        },
+        "radio_dense_base": {
+          "miou": 27.70003815207318,
+          "active_params_M": 105.805808,
+          "gflops": 786.6298619322368
         },
         "radseg": {
           "miou": 30.93227798667527,
