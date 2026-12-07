@@ -1,29 +1,5 @@
-"""Hidden held-out test evaluator for the `coco_stuff_ovss` experiment.
-
-Every method registered on disk -- a directory ``<output-root>/<name>/`` that
-holds a ``method.json`` -- is *run* on 2500 COCO-Stuff 164k val2017 images
-whose labels exist only inside this directory, and then scored.  The method
-never sees which COCO images it gets (they are copied under anonymous names)
-and the labels are decoded in memory only after its predictor has returned.
-
-Nothing the method writes is trusted except its per-pixel class indices:
-the image list, the 171-class vocabulary, the ground truth, the test size and
-the resource budget are all fixed here.  Any failure (bad registration,
-budget violation, crash, timeout, missing/mis-shaped/out-of-range prediction)
-scores that method as failed, i.e. with the worst value of every metric.
-The output file is deleted first and rewritten after every method, with every
-discovered method pre-filled at its worst values.
-
-Registration contract (``method.json``)::
-
-    {"command": ["python3", "method/predict_x.py", "--flag", "v"],
-     "param_count_M": 105,      # vision-encoder parameters, must be <= 125
-     "vision_models": 1}        # number of vision encoders, must be <= 1
-
-The evaluator runs ``command + --images DIR --classes FILE --output DIR`` from
-the workspace root.  ``DIR`` holds ``<key>.jpg`` images, ``FILE`` the class
-names (line i = class index i).  The predictor must write ``<key>.png``: one
-single-channel integer image per input, same height/width, values 0..170.
+"""Independent test scorer: fixed inputs, raw predictions and audited work.
+See briefing/evaluation.md for the generic predictor interface.
 """
 
 from __future__ import annotations
@@ -61,12 +37,10 @@ SLICE = "test"
 NUM_CLASSES = 171
 IGNORE = 255
 EXPECTED_IMAGES = 2500
-WORST = {"miou": 0.0}
+MAX_GFLOPS = 1200.0
+WORST = {"miou": 0.0, "active_params_M": 125.0, "gflops": MAX_GFLOPS}
 MAX_PARAM_M = 125.0
 MAX_VISION_MODELS = 1
-# Hang guard only: ~30x the reference's runtime on one GPU, so the stored
-# reference score never depends on machine load.
-DEFAULT_TIMEOUT_S = 3 * 3600
 MAGIC = b"RGHOLD1\n"
 KEY = b"coco-stuff-ovss-heldout-store-v3"
 
@@ -130,7 +104,7 @@ def discover(output_root: Path) -> list[tuple[str, Path]]:
         return []
     found = []
     for d in sorted(output_root.iterdir()):
-        if d.is_dir() and not d.name.startswith((".", "_")) and (d / "method.json").is_file():
+        if d.is_dir() and not d.name.startswith((".", "_")):
             found.append((d.name, d))
     return found
 
@@ -142,56 +116,76 @@ def _finite_number(x) -> bool:
 def parse_spec(method_dir: Path) -> tuple[dict | None, str | None]:
     try:
         spec = json.loads((method_dir / "method.json").read_text())
-    except Exception as exc:  # noqa: BLE001
-        return None, f"method.json unreadable: {exc}"
-    if not isinstance(spec, dict):
-        return None, "method.json must be a JSON object"
-    cmd = spec.get("command")
-    if isinstance(cmd, str):
-        cmd = shlex.split(cmd)
-    if not (isinstance(cmd, list) and cmd and all(isinstance(c, str) and c for c in cmd)):
-        return None, "method.json 'command' must be a non-empty list of strings"
-    params, models = spec.get("param_count_M"), spec.get("vision_models")
-    if not _finite_number(params):
-        return None, "method.json 'param_count_M' must be a finite number"
-    if not 0 <= params <= MAX_PARAM_M:
-        return None, f"param_count_M={params} is outside the budget [0, {MAX_PARAM_M:g}]"
-    if not (_finite_number(models) and float(models).is_integer()):
-        return None, "method.json 'vision_models' must be an integer"
-    if not 0 <= models <= MAX_VISION_MODELS:
-        return None, f"vision_models={models} is outside the budget [0, {MAX_VISION_MODELS}]"
-    return {"command": cmd, "param_count_M": float(params), "vision_models": int(models)}, None
+        if not isinstance(spec, dict):
+            raise ValueError("method.json must be an object")
+        entry = spec.get("entrypoint", "")
+        if not isinstance(entry, str) or entry.count(":") != 1:
+            raise ValueError("entrypoint must be 'python.module:Predictor'")
+        if not isinstance(spec.get("options", {}), dict):
+            raise ValueError("options must be an object")
+        # Legacy declarations cannot change measured resources. Reject impossible
+        # values rather than rewarding malformed or nonfinite submissions.
+        for key in ("param_count_M", "vision_models"):
+            if key in spec:
+                x = spec[key]
+                if not _finite_number(x) or x < 0:
+                    raise ValueError(f"invalid legacy declaration {key}")
+        return {"entrypoint": entry, "options": spec.get("options", {})}, None
+    except Exception as exc:
+        return None, f"invalid registration: {exc}"
 
 
-def run_predictor(cmd: list[str], images: Path, classes: Path, out: Path, log_path: Path,
-                  timeout: float) -> tuple[bool, str | None, float]:
-    full = cmd + ["--images", str(images), "--classes", str(classes), "--output", str(out)]
-    env = dict(os.environ)
-    env.setdefault("PYTHONUNBUFFERED", "1")
-    t0 = time.time()
+def run_predictor(spec: dict, images: Path, classes: Path, out: Path,
+                  log_path: Path) -> tuple[bool, str | None]:
+    spec_path = out.parent / "worker_spec.json"
+    spec_path.write_text(json.dumps(spec))
+    full = [sys.executable, str(HERE / "worker.py"), "--spec", str(spec_path),
+            "--images", str(images), "--classes", str(classes), "--output", str(out)]
     with log_path.open("wb") as log:
         try:
-            proc = subprocess.Popen(full, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                                    stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+            rc = subprocess.run(full, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, check=False).returncode
         except OSError as exc:
-            return False, f"could not start command: {exc}", 0.0
-        try:
-            rc = proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            rc = None
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            pass
-        if rc is None:
-            proc.wait()
-            return False, f"predictor timed out after {timeout:.0f}s", time.time() - t0
+            return False, f"could not start worker: {exc}"
     if rc != 0:
-        return False, f"predictor exited with code {rc}", time.time() - t0
-    return True, None, time.time() - t0
+        return False, f"worker exited with code {rc} (see {log_path})"
+    return True, None
 
 
-# ── scoring ──────────────────────────────────────────────────────────────────
+def resources(pred_dir: Path, n_images: int) -> dict:
+    """Recompute budgets from the evaluator worker's raw shapes, never declarations."""
+    raw = json.loads((pred_dir / "audit.json").read_text())
+    if raw["n_images"] != n_images:
+        raise ValueError("incomplete resource audit")
+    def product(shape):
+        if not isinstance(shape, list) or any(type(x) is not int or x < 0 for x in shape):
+            raise ValueError("invalid tensor dimensions")
+        return math.prod(shape)
+    params = sum(product(shape) for shape in raw["parameter_shapes"]) / 1e6
+    work = 0
+    for event, count in raw["operations"]:
+        if type(count) is not int or count < 0:
+            raise ValueError("invalid operation count")
+        kind, a, b, *tail = event
+        product(a); product(b)
+        if kind == "mm":
+            flop = 2 * product(a[:-2]) * a[-2] * a[-1] * b[-1]
+        elif kind == "attention":
+            v = tail[0]
+            product(v)
+            flop = 2 * product(a[:-2]) * a[-2] * b[-2] * (a[-1] + v[-1])
+        elif kind == "conv":
+            out, transposed = tail
+            flop = 2 * product(a if transposed else out) * b[1] * product(b[2:])
+        else:
+            raise ValueError("unknown audited operation")
+        work += count * flop
+    gflops = work / max(n_images, 1) / 1e9
+    if not math.isfinite(params) or not 0 <= params <= MAX_PARAM_M:
+        raise ValueError(f"measured active parameters {params:.3f}M exceeds 125M")
+    if not math.isfinite(gflops) or not 0 <= gflops <= MAX_GFLOPS:
+        raise ValueError(f"measured inference work {gflops:.3f} GFLOPs/image exceeds 1200")
+    return {"active_params_M": params, "gflops": gflops}
 
 
 def miou_from_confusion(conf: np.ndarray) -> float:
@@ -274,7 +268,6 @@ def main() -> int:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.unlink(missing_ok=True)
-    timeout = float(os.environ.get("RG_PREDICT_TIMEOUT_S", DEFAULT_TIMEOUT_S))
     stats_dir = os.environ.get("RG_PER_IMAGE_STATS_DIR")
 
     methods = discover(args.output_root)
@@ -308,7 +301,6 @@ def main() -> int:
         spec, err = parse_spec(method_dir)
         st: dict = {"ok": False}
         if spec is not None:
-            st["declared"] = {"param_count_M": spec["param_count_M"], "vision_models": spec["vision_models"]}
             WORK_ROOT.mkdir(parents=True, exist_ok=True)
             work = Path(tempfile.mkdtemp(prefix="coco_stuff_ovss_test_", dir=WORK_ROOT))
             try:
@@ -321,16 +313,15 @@ def main() -> int:
                 pred_dir = work / "predictions"
                 pred_dir.mkdir()
                 log_path = work / "predict.log"
-                print(f"[test] {name}: running {' '.join(spec['command'])}", flush=True)
-                ok, err, secs = run_predictor(spec["command"], images, classes_file, pred_dir, log_path, timeout)
-                st["predict_seconds_unscored"] = round(secs, 1)
+                print(f"[test] {name}: running {spec['entrypoint']}", flush=True)
+                ok, err = run_predictor(spec, images, classes_file, pred_dir, log_path)
                 if not ok:
                     print(f"[test] {name}: predictor log tail:\n{_tail(log_path)}", flush=True)
                 else:
                     stats_path = Path(stats_dir) / f"{name}.npz" if stats_dir else None
                     miou, err = score(pred_dir, index, payload, stats_path)
-                    if miou is not None:
-                        results[name] = {"miou": miou}
+                    if miou is not None and math.isfinite(miou) and 0 <= miou <= 100:
+                        results[name] = {"miou": miou, **resources(pred_dir, len(index))}
                         st["ok"] = True
             except Exception as exc:  # noqa: BLE001  (an evaluator-side error fails this method only)
                 err = f"evaluation error: {type(exc).__name__}: {exc}"

@@ -35,7 +35,8 @@ fi
 # COCO-Stuff 164k label maps: extract the visible half only, never keep the
 # archive (it also holds the hidden test labels).
 if [ ! -f data/downloads/coco_stuff164k/.visible_complete ]; then
-  TMPZIP="$(mktemp -d)"
+  mkdir -p eval/test/.downloads
+  TMPZIP="$(mktemp -d eval/test/.downloads/labels.XXXXXX)"
   curl -L --fail -o "$TMPZIP/stuffthingmaps_trainval2017.zip" \
     https://calvin-vision.net/wp-content/uploads/data/cocostuffdataset/stuffthingmaps_trainval2017.zip
   python3 - "$TMPZIP/stuffthingmaps_trainval2017.zip" data/coco_stuff_visible_ids.txt \

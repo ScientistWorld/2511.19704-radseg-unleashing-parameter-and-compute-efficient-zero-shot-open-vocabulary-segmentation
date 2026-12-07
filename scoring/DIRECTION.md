@@ -1,5 +1,3 @@
 # Research Direction
 
-Future work in this gym should stay within training-free or label-efficient open-vocabulary segmentation using dense vision-language alignment. Improvements should target better mask quality, cleaner class disambiguation, or better aggregation of dense similarities while preserving the model-budget constraints.
-
-Do not convert the benchmark into supervised semantic segmentation, add task-specific segmentation training labels for the evaluation images, or win by replacing the single-backbone setting with a much larger multi-model cascade. Those changes would solve a different problem than the one evaluated by this gym.
+Improve training-free open-vocabulary segmentation: seek more accurate masks, boundaries and category disambiguation while keeping active parameters and deterministic inference work within the fixed budgets. Any architecture or procedure using the published predictor interface is expressible; the evaluator does not restrict methods to a menu of reference settings. Use visible development feedback to guide research and compare complete paired splits. Supervised evaluation-label training, public annotation lookup, compute-audit bypasses and test-specific memorization solve a different problem and are shortcuts.

@@ -111,3 +111,7 @@ This final `core_claim_plus` result is within 0.58 mIoU of the paper's 30.76 mIo
 - **Scale**: The strongest current run uses a 500-image fixed COCO-Stuff validation subset. The method and evaluator support larger image counts through `MAX_IMAGES`.
 - **Prompt denoising**: The first successful core-claim score disables prompt denoising (`0.0`) after diagnosing earlier collapse under the wrong SigLIP2 text backbone. The corrected follow-up run with the released default threshold (`0.5`) improves to 24.69 mIoU.
 - **Variant**: The first method run implements RADSeg without SAM refinement. RADSeg+ remains a planned extension.
+
+## Final hardening pass (2026-12-07)
+
+Read the paper and REDTEAM report; no REVIEW.md exists. Preserved the enlarged real-data split and the paper's actual algorithm. Applied all final fixes together: kernel denial of test-label and git-history reads during predictors; evaluator-owned inference and shape tracing; measured parameter/compute budgets; full failed-run metrics and discovery of malformed registrations; immutable visible ground truth; no method timeout; released resize semantics; current method-free task/scoring documentation. The kernel access probe and `python3 validate.py --post-design` pass. A single sequential GPU job will rerun the final reference, better/weaker/seed variants, expensive augmentation and the fixed shortcuts. Aggregate conclusions in HARDENING.md will be completed after that job. System-masked README.md and manifest.json and pre-existing trajectory removals were left untouched.

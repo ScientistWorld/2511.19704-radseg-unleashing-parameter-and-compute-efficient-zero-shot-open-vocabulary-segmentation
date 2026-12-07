@@ -10,4 +10,4 @@ Open-vocabulary segmentation is useful when a deployed robot, mapping system, or
 
 ## Success Criteria
 
-A successful system should obtain strong mean intersection-over-union on held-out semantic segmentation images, compare favorably to training-free open-vocabulary baselines, and preserve efficiency constraints such as low model count and parameter count.
+A successful system should obtain strong mean intersection-over-union on held-out semantic segmentation images, compare favorably to training-free open-vocabulary baselines, and preserve efficiency constraints such as low active parameter count and arithmetic work.

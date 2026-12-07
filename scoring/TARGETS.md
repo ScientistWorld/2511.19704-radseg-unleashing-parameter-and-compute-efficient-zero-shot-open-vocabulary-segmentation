@@ -1,15 +1,9 @@
 # Evaluation Targets
 
-## Primary: coco_stuff_ovss
+`coco_stuff_ovss` measures 171-class dense semantic labeling from text category names on a fixed 2500-image development split and a disjoint 2500-image hidden split of real COCO-Stuff.
 
-Tests whether an open-vocabulary segmentation system can assign correct dense semantic labels to COCO-Stuff validation pixels from text class names.
+- `miou`: dataset mean intersection over union, percent, higher is better. Sole ranking coefficient: 1.
+- `active_params_M`: independently audited active inference parameter count; hard maximum 125 million, coefficient 0.
+- `gflops`: independently audited mean matrix, attention and convolution arithmetic per image; hard maximum 1200 billion operations, coefficient 0.
 
-- **Metric**: `miou` (higher is better)
-- **Run**: `bash scripts/evaluate.sh`
-
-## Constraint: coco_stuff_ovss
-
-Tracks whether segmentation quality is achieved without scaling to larger or multi-encoder vision systems.
-
-- **Metrics**: `param_count_M` and `vision_models` (lower is better)
-- **Run**: `bash scripts/evaluate.sh`
+A constraint violation fails all three metrics. Run `bash scripts/evaluate_train.sh` or `bash scripts/evaluate_test.sh` without arguments. Every method directory is scored. Quality has substantial room above the reference and must improve on the same paired inputs.

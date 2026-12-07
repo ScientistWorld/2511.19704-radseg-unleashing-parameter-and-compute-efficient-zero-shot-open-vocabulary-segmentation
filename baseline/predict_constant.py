@@ -16,6 +16,14 @@ from PIL import Image
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 
 
+class Predictor:
+    def __init__(self, classes, label="person"):
+        self.value = classes.index(label)
+
+    def predict(self, image):
+        return np.full((image.height, image.width), self.value, dtype=np.uint8)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", type=Path, required=True)

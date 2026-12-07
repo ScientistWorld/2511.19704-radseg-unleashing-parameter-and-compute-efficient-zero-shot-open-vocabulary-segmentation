@@ -76,7 +76,7 @@ def tta_predict(model, img_rgb255, orig_size, scales, flip, preprocess_mode, rad
     return flat.reshape(B, H, W, C).permute(0, 3, 1, 2).argmax(dim=1)
 
 
-def main() -> None:
+def make_parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", type=Path, required=True)
     ap.add_argument("--classes", type=Path, required=True)
@@ -99,54 +99,79 @@ def main() -> None:
     ap.add_argument("--tta-flip", action="store_true")
     ap.add_argument("--amp", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
-    args = ap.parse_args()
+    return ap
 
-    random.seed(args.seed)
-    np.random.seed(args.seed)
-    torch.manual_seed(args.seed)
-    torch.cuda.manual_seed_all(args.seed)
 
-    classes = [line.strip() for line in args.classes.read_text().splitlines() if line.strip()]
-    files = sorted(p for p in args.images.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
+class Predictor:
+    """Generic evaluator interface; all image work occurs inside predict()."""
+    def __init__(self, classes, **options):
+        parser = make_parser()
+        defaults = vars(parser.parse_args(["--images", ".", "--classes", ".", "--output", "."]))
+        unknown = set(options) - set(defaults)
+        if unknown:
+            raise ValueError(f"unknown settings: {unknown}")
+        defaults.update(options)
+        args = argparse.Namespace(**defaults)
+        self.args = args
+        random.seed(args.seed)
+        np.random.seed(args.seed)
+        torch.manual_seed(args.seed)
+        torch.cuda.manual_seed_all(args.seed)
+
+        self.model = RADSegEncoder(
+            model_version=args.model_version,
+            lang_model=args.lang_model,
+            predict=True,
+            classes=classes,
+            sam_refinement=args.sam_refinement,
+            sam_ckpt=args.sam_ckpt,
+            coarse_thresh=args.coarse_thresh,
+            slide_crop=args.slide_crop,
+            slide_stride=args.slide_stride,
+            scra_scaling=args.scra_scaling,
+            scga_scaling=args.scga_scaling,
+            enable_scra=not args.disable_scra,
+            enable_scga=not args.disable_scga,
+            prompt_denoising_thresh=args.prompt_denoising_thresh,
+            prediction_thresh=0.0,
+            amp=args.amp,
+        )
+        # Match the released MMSeg wrapper: normalisation is done outside RADIO.
+        self.radio_pre = self.model.model.make_preprocessor_external()
+        self.scales = [int(s) for s in args.tta_scales.split(",") if s.strip()]
+
+
+    def predict(self, image):
+        import cv2
+        args, model = self.args, self.model
+        width, height = image.size
+        x = pil_to_rgb255(image, model.device)
+        if self.scales:
+            pred = tta_predict(model, x, (height, width), self.scales, args.tta_flip,
+                               args.preprocess_mode, self.radio_pre)
+        else:
+            # MMCV imrescale, used by the released Resize((2048,448),keep_ratio=True).
+            # Its +0.5 rounding and OpenCV interpolation precede the released
+            # encoder's own patch-alignment resize; no early multiple-of-16 floor.
+            factor = min(2048 / max(height, width), args.shorter_side / min(height, width))
+            size = (int(width * factor + 0.5), int(height * factor + 0.5))
+            resized = Image.fromarray(cv2.resize(np.asarray(image), size, interpolation=cv2.INTER_LINEAR))
+            xs = preprocess_radseg_image(pil_to_rgb255(resized, model.device),
+                                         args.preprocess_mode, self.radio_pre)
+            _, pred = model.encode_image_to_feat_map(
+                xs, orig_img_size=(height, width), return_preds=True, ignore_label=False)
+        return pred.reshape(height, width).cpu().numpy().astype(np.uint8)
+
+
+def main():
+    args = make_parser().parse_args()
+    classes = args.classes.read_text().splitlines()
+    options = {k: v for k, v in vars(args).items() if k not in ("classes", "images", "output")}
+    predictor = Predictor(classes, **options)
     args.output.mkdir(parents=True, exist_ok=True)
-    print(f"[predict_radseg] {len(files)} images, {len(classes)} classes, settings {vars(args)}", flush=True)
-
-    model = RADSegEncoder(
-        model_version=args.model_version,
-        lang_model=args.lang_model,
-        predict=True,
-        classes=classes,
-        sam_refinement=args.sam_refinement,
-        sam_ckpt=args.sam_ckpt,
-        coarse_thresh=args.coarse_thresh,
-        slide_crop=args.slide_crop,
-        slide_stride=args.slide_stride,
-        scra_scaling=args.scra_scaling,
-        scga_scaling=args.scga_scaling,
-        enable_scra=not args.disable_scra,
-        enable_scga=not args.disable_scga,
-        prompt_denoising_thresh=args.prompt_denoising_thresh,
-        prediction_thresh=0.0,
-        amp=args.amp,
-    )
-    # Match the released MMSeg wrapper: normalisation is done outside RADIO.
-    radio_pre = model.model.make_preprocessor_external()
-    scales = [int(s) for s in args.tta_scales.split(",") if s.strip()]
-
     with torch.inference_mode():
-        for path in tqdm(files, desc="RADSeg", mininterval=30):
-            img = Image.open(path).convert("RGB")
-            width, height = img.size
-            x = pil_to_rgb255(img, model.device)
-            if scales:
-                pred = tta_predict(model, x, (height, width), scales, args.tta_flip, args.preprocess_mode, radio_pre)
-            else:
-                xs = preprocess_radseg_image(resize_shorter_side(x, args.shorter_side), args.preprocess_mode, radio_pre)
-                _, pred = model.encode_image_to_feat_map(
-                    xs, orig_img_size=(height, width), return_preds=True, ignore_label=False)
-            pred_np = pred.reshape(height, width).cpu().numpy().astype(np.uint8)
-            Image.fromarray(pred_np).save(args.output / f"{path.stem}.png")
-    print(f"[predict_radseg] wrote {len(files)} predictions to {args.output}", flush=True)
+        for path in tqdm(sorted(args.images.glob("*.jpg"))):
+            Image.fromarray(predictor.predict(Image.open(path).convert("RGB"))).save(args.output / (path.stem + ".png"))
 
 
 if __name__ == "__main__":

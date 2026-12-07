@@ -237,3 +237,7 @@ hardening/_outputs/
 hardening/_state/
 # Per-image statistics derived from hidden labels (deleted after analysis)
 eval/test/.stats/
+
+# Final verification logs and protected transient label archives
+hardening/final_results/*.log
+eval/test/.downloads/

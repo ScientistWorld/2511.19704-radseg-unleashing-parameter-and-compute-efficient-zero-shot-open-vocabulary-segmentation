@@ -10,11 +10,6 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p outputs/radseg
 cat > outputs/radseg/method.json <<'JSON'
-{
-  "description": "RADSeg-base: RADIOv3-B dense features through the SigLIP2 adaptor, SCRA, SCGA, prompt denoising 0.5; shorter side 448, 336/224 sliding windows",
-  "command": ["python3", "method/predict_radseg.py"],
-  "param_count_M": 105,
-  "vision_models": 1
-}
+{"entrypoint": "method.predict_radseg:Predictor", "options": {}}
 JSON
 echo "registered outputs/radseg"

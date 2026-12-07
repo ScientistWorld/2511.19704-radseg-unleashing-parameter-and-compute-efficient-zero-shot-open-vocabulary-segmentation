@@ -4,7 +4,7 @@
 # Scores every method registered on disk (outputs/<name>/method.json): each
 # method's predictor is run on 2500 hidden COCO-Stuff val2017 images and its
 # predictions are scored by eval/test/evaluate.py, which also fixes the class
-# vocabulary, the ground truth, the test size and the resource budget.
+# vocabulary, the ground truth, the test size and independently measured budgets.
 # The previous scores file is deleted first; every discovered method is
 # written at its worst value until it has been scored.  Needs one GPU.
 

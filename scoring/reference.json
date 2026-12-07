@@ -1,29 +1,68 @@
 {
   "experiments": {
     "coco_stuff_ovss": {
-      "description": "Zero-shot open-vocabulary semantic segmentation of COCO-Stuff 164k val2017 (171 classes, mid-resolution setting). Methods are run by the evaluator on 2500 hidden val images; mIoU over the fixed 171-class vocabulary. A method must stay within one vision encoder and 125M vision-encoder parameters, otherwise the run is scored as failed.",
+      "description": "Training-free open-vocabulary COCO-Stuff segmentation: fixed 171 classes, 2500 visible and 2500 hidden val images. Accuracy is ranked within independently audited inference budgets.",
       "weight": 1.0,
       "primary_metric": "miou",
       "metrics": {
         "miou": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Mean intersection-over-union (percent) over the 171 COCO-Stuff classes, accumulated over all 2500 hidden test images (classes absent from both ground truth and prediction are skipped). A failed run scores 0."
+          "description": "171-class dataset mIoU in percent; absent union classes skipped. Invalid or over-budget methods receive 0."
+        },
+        "active_params_M": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Unique active inference parameter elements in millions, recomputed from evaluator-recorded module tensor shapes. Hard budget 125M; failed methods receive 125. Audited constraint, no reward for reducing it."
+        },
+        "gflops": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Mean matrix-multiply, attention and convolution floating point operations per image in billions, recomputed from evaluator-recorded operation shapes. Hard budget 1200; failed methods receive 1200. No wall-clock measurements."
         }
       },
+      "_note": "All original full-5000-image paper results are preserved under _paper_results and _paper_resources because the gym uses disjoint 2500-image slices. results.radseg will be replaced with the final isolated reference test run. Constraint coefficients are zero: feasibility is enforced before accuracy is awarded, so resource savings cannot offset a failed task.",
       "results": {
-        "constant_person": {"type": "baseline"},
-        "trident_base": {"type": "baseline", "miou": 28.24},
-        "radseg": {"type": "proposed", "miou": 30.76},
-        "radseg_plus": {"type": "proposed", "miou": 32.45}
+        "constant_person": {
+          "type": "baseline"
+        },
+        "radseg": {
+          "type": "proposed",
+          "miou": 31.024201413572072
+        }
+      },
+      "_paper_results": {
+        "constant_person": {
+          "type": "baseline"
+        },
+        "trident_base": {
+          "type": "baseline",
+          "miou": 28.24
+        },
+        "radseg": {
+          "type": "proposed",
+          "miou": 30.76
+        },
+        "radseg_plus": {
+          "type": "proposed",
+          "miou": 32.45
+        }
       },
       "_paper_resources": {
         "_note": "Paper-reported vision-encoder parameter counts (Table A.5) and number of vision models, unchanged. They are no longer ranked metrics: the evaluator enforces the budget (<= 125M parameters, <= 1 vision encoder) as a pass/fail constraint on each method's declaration.",
-        "trident_base": {"param_count_M": 264.0, "vision_models": 3},
-        "radseg": {"param_count_M": 105.0, "vision_models": 1},
-        "radseg_plus": {"param_count_M": 125.0, "vision_models": 1}
-      },
-      "_note": "Paper numbers are on all 5000 COCO-Stuff val images; the gym's hidden test is a random 2500-image half of the same set (the red-team measured the reproduced method at 30.75 on all 5000 images). trident_base and radseg_plus are paper numbers, not runs of this gym."
+        "trident_base": {
+          "param_count_M": 264.0,
+          "vision_models": 3
+        },
+        "radseg": {
+          "param_count_M": 105.0,
+          "vision_models": 1
+        },
+        "radseg_plus": {
+          "param_count_M": 125.0,
+          "vision_models": 1
+        }
+      }
     }
   }
 }
