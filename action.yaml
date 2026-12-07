@@ -1,4 +1,4 @@
 action: submit
 gpus: 1
 test: false
-notes: "Final hardening check: smoke test, isolated reference rerun (train+test) under the mid-resolution input cap and 500 GFLOPs budget, RADSeg+/ablation/TTA variants, shortcut and failure checks, paired analysis, validate."
+notes: "Final hardening check (retry): audit now counts composite ops (linear/matmul/einsum/conv*) seen under inference_mode; budget 2000 GFLOPs/image. Smoke (20 visible imgs incl. RADSeg+ and over-compute audit check), isolated reference rerun, variants, shortcuts, paired analysis, validate."

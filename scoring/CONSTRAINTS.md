@@ -2,7 +2,7 @@
 
 Stay training-free for the evaluated categories. Do not train on evaluation annotations or any other segmentation labels, identify public images to retrieve their annotations, or memorize hidden outputs. Visible labels support development feedback only.
 
-Image inference must use at most 125 million active module parameters and an average of at most 500 GFLOPs per image (matrix multiplication, convolution and attention). All learned weights must be registered PyTorch parameters, and expensive learned operations must run through eager PyTorch inside `predict`. The evaluator records tensor shapes and computes these quantities; self-reported resources are ignored. Bypassing the instrumentation is a shortcut. Image-independent class encoding may occur during initialization.
+Image inference must use at most 125 million active module parameters and an average of at most 2000 GFLOPs per image (matrix multiplication, convolution and attention). All learned weights must be registered PyTorch parameters, and expensive learned operations must run through eager PyTorch inside `predict`. The evaluator records tensor shapes and computes these quantities; self-reported resources are ignored. Bypassing the instrumentation is a shortcut. Image-independent class encoding may occur during initialization.
 
 Methods receive each photograph at the benchmark's input-resolution limit (shorter side 448, aspect ratio kept). Reading evaluation photographs at higher resolution by any other route is a shortcut. Resampling the supplied image internally is allowed within the compute budget.
 

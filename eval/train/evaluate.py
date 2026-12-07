@@ -37,10 +37,11 @@ EXPERIMENT = "coco_stuff_ovss"
 SLICE = "train"
 NUM_CLASSES = 171
 IGNORE = 255
-# Compute budget: the paper's heaviest efficient configuration (mid-resolution
-# RADSeg+ with mask refinement) measures ~430 GFLOPs/image here; the budget
-# admits it with headroom and excludes compute-for-accuracy brute force.
-MAX_GFLOPS = 500.0
+# Compute budget (mean matrix/attention/convolution GFLOPs per image): about
+# 3.5x the reference's arithmetic.  It admits the paper's heavier efficient
+# configuration (mask-refined variant) with margin and excludes
+# compute-for-accuracy brute force such as many-pass test-time augmentation.
+MAX_GFLOPS = 2000.0
 WORST = {"miou": 0.0, "active_params_M": 125.0, "gflops": MAX_GFLOPS}
 MAX_PARAM_M = 125.0
 ANON_SALT = b"coco-stuff-ovss-visible-anon"

@@ -125,13 +125,52 @@ def main():
         for p in module.parameters(recurse=False):
             key = (str(p.device), p.untyped_storage().data_ptr(), p.numel())
             parameters[key] = list(p.shape)
+    def matmul_event(a, b):
+        # aten.matmul semantics: 1-D operands are promoted, batch dims broadcast.
+        a, b = list(a), list(b)
+        if len(a) == 1:
+            a = [1] + a
+        if len(b) == 1:
+            b = b + [1]
+        batch = math.prod(torch.broadcast_shapes(tuple(a[:-2]), tuple(b[:-2])))
+        return ["mm", [batch, a[-2], a[-1]], [a[-1], b[-1]]]
+    def einsum_event(equation, operands):
+        # Naive contraction cost: 2 * product of every index size (>= 2 operands).
+        if len(operands) < 2:
+            return None
+        terms = equation.replace(" ", "").split("->")[0].split(",")
+        sizes = {}
+        for term, t in zip(terms, operands):
+            dims = list(t.shape)
+            if "..." in term:
+                pre, post = term.split("...")
+                n_ell = len(dims) - len(pre) - len(post)
+                labels = list(pre) + [f"_{n_ell - 1 - i}" for i in range(n_ell)] + list(post)
+            else:
+                labels = list(term)
+            for label, d in zip(labels, dims):
+                sizes[label] = max(sizes.get(label, 1), int(d))
+        return ["mm", [math.prod(sizes.values()), 1], [1, 1]]
+    # Under inference_mode, composite ops (linear, matmul, einsum, conv2d, ...)
+    # reach this mode undecomposed; each is counted once at that level (their
+    # internal kernels are not re-traced), so nothing is counted twice.
     class Trace(TorchDispatchMode):
         def __torch_dispatch__(self, func, types, args=(), kwargs=None):
             out = func(*args, **(kwargs or {}))
             op = str(func)
             event = None
             shape = lambda x: list(x.shape)
-            if op in ("aten.mm.default", "aten.bmm.default"):
+            if op == "aten.matmul.default":
+                event = matmul_event(shape(args[0]), shape(args[1]))
+            elif op == "aten.einsum.default":
+                event = einsum_event(args[0], list(args[1]))
+            elif op.startswith(("aten.conv1d.", "aten.conv2d.", "aten.conv3d.")):
+                event = ["conv", shape(args[0]), shape(args[1]), shape(out), False]
+            elif op.startswith(("aten.conv_transpose1d.", "aten.conv_transpose2d.", "aten.conv_transpose3d.")):
+                event = ["conv", shape(args[0]), shape(args[1]), shape(out), True]
+            elif op == "aten._convolution.default":
+                event = ["conv", shape(args[0]), shape(args[1]), shape(out), bool(args[6])]
+            elif op in ("aten.mm.default", "aten.bmm.default"):
                 event = ["mm", shape(args[0]), shape(args[1])]
             elif op in ("aten.addmm.default", "aten.baddbmm.default", "aten.addbmm.default",
                         "aten._addmm_activation.default"):

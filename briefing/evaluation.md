@@ -26,14 +26,14 @@ Run `bash scripts/evaluate_train.sh` for development and `bash scripts/evaluate_
 
 Dataset mIoU is accumulated from a 171-by-171 confusion matrix over the whole split. Void ground-truth pixels are ignored, and classes absent from both predictions and truth are excluded. It is not an average of per-image IoUs.
 
-The worker records unique active module-parameter tensor shapes, and the shapes of matrix-multiply family, convolution and fused-attention operations during image inference. The scorer independently recomputes active parameter elements and arithmetic work from those shapes. The fixed budgets are:
+The worker records unique active module-parameter tensor shapes, and the shapes of matrix-multiply family (including linear layers, `matmul` and `einsum`), convolution and attention operations during image inference. The scorer independently recomputes active parameter elements and arithmetic work from those shapes. The fixed budgets are:
 
 - **parameters:** 125M active image-inference parameters;
-- **compute:** a mean of 500 GFLOPs per image, about six times the reference's arithmetic.
+- **compute:** a mean of 2000 GFLOPs per image, about 3.5 times the reference's arithmetic.
 
 Image-independent class encoding is excluded. These are arithmetic operations, not latency or elapsed time. Declared resource numbers earn nothing.
 
-Each of the following receives the worst value of every metric (mIoU 0, active parameters 125M, inference work 500 GFLOPs/image): wrong output shapes, non-integer or out-of-range values, missing outputs, crashes, malformed registrations and failed budgets. Results are initialized to these values before predictors run and are rewritten atomically, so stale or method-authored scores have no effect.
+Each of the following receives the worst value of every metric (mIoU 0, active parameters 125M, inference work 2000 GFLOPs/image): wrong output shapes, non-integer or out-of-range values, missing outputs, crashes, malformed registrations and failed budgets. Results are initialized to these values before predictors run and are rewritten atomically, so stale or method-authored scores have no effect.
 
 ## Ranking
 
