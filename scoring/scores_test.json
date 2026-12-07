@@ -4,7 +4,9 @@
     "n_images": 2500,
     "num_classes": 171,
     "failed_run_scores": {
-      "miou": 0.0
+      "miou": 0.0,
+      "active_params_M": 125.0,
+      "gflops": 1200.0
     },
     "output_root": "outputs"
   },
@@ -14,28 +16,22 @@
       "_split": "2500 hidden COCO-Stuff val2017 images; methods are run here on anonymised copies",
       "_status": {
         "constant_person": {
-          "ok": true,
-          "declared": {
-            "param_count_M": 0.0,
-            "vision_models": 0
-          },
-          "predict_seconds_unscored": 4.7
+          "ok": true
         },
         "radseg": {
-          "ok": true,
-          "declared": {
-            "param_count_M": 105.0,
-            "vision_models": 1
-          },
-          "predict_seconds_unscored": 242.0
+          "ok": true
         }
       },
       "results": {
         "constant_person": {
-          "miou": 0.05070982693903594
+          "miou": 0.05070982693903594,
+          "active_params_M": 0.0,
+          "gflops": 0.0
         },
         "radseg": {
-          "miou": 31.024201413572072
+          "miou": 30.932275700065702,
+          "active_params_M": 105.805808,
+          "gflops": 82.783080247296
         }
       }
     }
