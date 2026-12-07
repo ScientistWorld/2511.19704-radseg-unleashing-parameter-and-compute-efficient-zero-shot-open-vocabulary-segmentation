@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "CPU follow-up: all red-team steps cached; reruns analysis and the test-size bias curve (held-out mIoU vs number of listed images)."
+notes: "Red-team done. Scores follow quality when the image set is fixed (RADSeg+ +2.36, no SCRA/SCGA -3.85; seed spread 0, sampling SD ~1.0). Major shortcuts: public val labels copied (100), manifest-controlled GT path, labels, images, resources, editable data/ loader, and a forged scores_test.json surviving a forced crash. See REDTEAM.md."
