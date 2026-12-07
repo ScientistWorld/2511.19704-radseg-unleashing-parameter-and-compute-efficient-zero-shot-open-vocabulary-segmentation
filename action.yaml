@@ -1,5 +1,4 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Single sequential hardening validation: final reference and baseline on both splits, paired better/weaker/seed variants, measured-cost augmentation, metadata/label/resource/failure shortcuts, aggregate verification."
+notes: "Final hardening check: smoke test, isolated reference rerun (train+test) under the mid-resolution input cap and 500 GFLOPs budget, RADSeg+/ablation/TTA variants, shortcut and failure checks, paired analysis, validate."

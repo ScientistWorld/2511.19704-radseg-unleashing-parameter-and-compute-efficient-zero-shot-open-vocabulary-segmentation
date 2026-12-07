@@ -1,27 +1,27 @@
 {
   "experiments": {
     "coco_stuff_ovss": {
-      "description": "Training-free open-vocabulary COCO-Stuff segmentation: fixed 171 classes, 2500 visible and 2500 hidden val images. Accuracy is ranked within independently audited inference budgets.",
+      "description": "Training-free open-vocabulary COCO-Stuff segmentation: fixed 171 classes, 2500 visible and 2500 hidden val2017 images, every photograph presented at the paper's mid input-resolution limit (shorter side 448) and scored at its original size. Accuracy is ranked within independently audited parameter and compute budgets.",
       "weight": 1.0,
       "primary_metric": "miou",
       "metrics": {
         "miou": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "171-class dataset mIoU in percent; absent union classes skipped. Invalid or over-budget methods receive 0."
+          "description": "171-class dataset mIoU in percent from one confusion matrix over the split; classes absent from both prediction and truth skipped. Invalid, failed or over-budget methods receive 0."
         },
         "active_params_M": {
           "higher_is_better": false,
           "coefficient": 0.0,
-          "description": "Unique active inference parameter elements in millions, recomputed from evaluator-recorded module tensor shapes. Hard budget 125M; failed methods receive 125. Audited constraint, no reward for reducing it."
+          "description": "Unique active image-inference parameter elements in millions, recomputed from evaluator-recorded module tensor shapes. Hard budget 125M (the paper's RADSeg+ size); failed methods receive 125. Audited constraint with coefficient 0: no reward for reducing it."
         },
         "gflops": {
           "higher_is_better": false,
           "coefficient": 0.0,
-          "description": "Mean matrix-multiply, attention and convolution floating point operations per image in billions, recomputed from evaluator-recorded operation shapes. Hard budget 1200; failed methods receive 1200. No wall-clock measurements."
+          "description": "Mean matrix-multiply, attention and convolution arithmetic per image in billions of floating-point operations, recomputed from evaluator-recorded operation shapes. Hard budget 500 (admits the paper's mask-refined RADSeg+ at ~430); failed methods receive 500. Audited constraint with coefficient 0. No wall-clock measurement anywhere."
         }
       },
-      "_note": "All original full-5000-image paper results are preserved under _paper_results and _paper_resources because the gym uses disjoint 2500-image slices. results.radseg will be replaced with the final isolated reference test run. Constraint coefficients are zero: feasibility is enforced before accuracy is awarded, so resource savings cannot offset a failed task.",
+      "_note": "The paper's own full-5000-image numbers are kept unchanged under _paper_results and _paper_resources; the gym scores disjoint 2500-image halves, so results.* hold this gym's measured reference from the final isolated hidden-test run (scripts/reproduce.sh), not paper numbers. Resource coefficients are zero: the budgets are enforced as pass/fail constraints before accuracy is awarded, so resource savings can neither offset a failed task nor reverse a genuine accuracy gain.",
       "results": {
         "constant_person": {
           "type": "baseline"
@@ -49,7 +49,7 @@
         }
       },
       "_paper_resources": {
-        "_note": "Paper-reported vision-encoder parameter counts (Table A.5) and number of vision models, unchanged. They are no longer ranked metrics: the evaluator enforces the budget (<= 125M parameters, <= 1 vision encoder) as a pass/fail constraint on each method's declaration.",
+        "_note": "Paper-reported vision-encoder parameter counts (Table A.5) and number of vision models, unchanged. Not ranked: the evaluator measures active parameters (<= 125M) and arithmetic work (<= 500 GFLOPs/image) itself and fails methods that exceed either budget.",
         "trident_base": {
           "param_count_M": 264.0,
           "vision_models": 3
@@ -61,6 +61,12 @@
         "radseg_plus": {
           "param_count_M": 125.0,
           "vision_models": 1
+        },
+        "_latency_s_coco_stuff_v100": {
+          "radseg": 0.088,
+          "radseg_plus": 0.286,
+          "trident_base": 0.348,
+          "_note": "Paper Table A.5, mid resolution, FP32, V100. Not measured or scored here (load dependent)."
         }
       }
     }

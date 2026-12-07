@@ -1,7 +1,11 @@
 """Evaluator-owned inference worker. Never loads test labels.
 
 The submission implements Predictor(classes: list[str], **options) and
-predict(PIL_RGB_image) -> integer HxW labels. Initialization is image independent.
+predict(image, output_size) -> integer labels of shape output_size.
+`image` is the evaluation photograph already resized by this worker to the
+fixed input-resolution limit (shorter side 448, longer side at most 2048,
+aspect ratio kept); `output_size` is the (height, width) of the original
+photograph, at which labels are scored. Initialization is image independent.
 The worker, rather than the submission, writes predictions and the raw audit.
 """
 from __future__ import annotations
@@ -17,6 +21,23 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+
+# Input-resolution limit of the benchmark protocol for COCO-Stuff ("mid"
+# setting): MMCV-style rescale to fit (2048, 448) with the aspect ratio kept,
+# +0.5 rounding, OpenCV bilinear interpolation on the uint8 RGB photograph.
+# No method sees the evaluation photograph at a higher resolution.
+MAX_LONG_SIDE = 2048
+MAX_SHORT_SIDE = 448
+
+
+def limit_resolution(rgb):
+    import cv2
+    import numpy as np
+    arr = np.asarray(rgb)
+    h, w = arr.shape[:2]
+    factor = min(MAX_LONG_SIDE / max(h, w), MAX_SHORT_SIDE / min(h, w))
+    size = (int(w * factor + 0.5), int(h * factor + 0.5))
+    return cv2.resize(arr, size, interpolation=cv2.INTER_LINEAR)
 
 
 def protect_answers():
@@ -112,8 +133,17 @@ def main():
             shape = lambda x: list(x.shape)
             if op in ("aten.mm.default", "aten.bmm.default"):
                 event = ["mm", shape(args[0]), shape(args[1])]
-            elif op == "aten.addmm.default":
+            elif op in ("aten.addmm.default", "aten.baddbmm.default", "aten.addbmm.default",
+                        "aten._addmm_activation.default"):
                 event = ["mm", shape(args[1]), shape(args[2])]
+            elif op == "aten.linear.default":
+                out_f, in_f = shape(args[1])
+                event = ["mm", [max(1, args[0].numel() // max(in_f, 1)), in_f], [in_f, out_f]]
+            elif op in ("aten.mv.default", "aten.addmv.default"):
+                mat, vec = (args[0], args[1]) if op == "aten.mv.default" else (args[1], args[2])
+                event = ["mm", shape(mat), shape(vec) + [1]]
+            elif op in ("aten.dot.default", "aten.vdot.default"):
+                event = ["mm", [1] + shape(args[0]), shape(args[1]) + [1]]
             elif op == "aten.convolution.default":
                 event = ["conv", shape(args[0]), shape(args[1]), shape(out), bool(args[6])]
             elif "scaled_dot_product" in op and "backward" not in op:
@@ -126,14 +156,19 @@ def main():
     try:
         for i, path in enumerate(files):
             with Image.open(path) as im:
-                image = im.convert("RGB")
+                full = im.convert("RGB")
+            output_size = (full.height, full.width)
+            image = Image.fromarray(limit_resolution(full))
+            del full
             with torch.inference_mode(), Trace():
-                pred = predictor.predict(image)
+                pred = predictor.predict(image, output_size)
             if isinstance(pred, torch.Tensor):
                 pred = pred.detach().cpu().numpy()
             pred = np.asarray(pred)
             if not np.issubdtype(pred.dtype, np.integer) or pred.ndim != 2:
                 raise ValueError("predict must return a 2D integer label map")
+            if tuple(pred.shape) != output_size:
+                raise ValueError(f"predict returned shape {tuple(pred.shape)}, expected output_size {output_size}")
             if pred.size and (pred.min() < 0 or pred.max() >= len(classes)):
                 raise ValueError("prediction outside fixed vocabulary")
             Image.fromarray(pred.astype(np.uint8)).save(args.output / (path.stem + ".png"))

@@ -2,4 +2,4 @@
 
 This environment studies training-free open-vocabulary semantic segmentation on real COCO-Stuff images. Methods receive an RGB image and text category names, then assign a category to each pixel. The scientific objective is accurate dense labeling with compact, computationally practical inference.
 
-The environment includes a runnable published reference, a constant-category baseline, independent visible and hidden evaluators, and offline model and data downloads. The fixed 2500-image splits cover all 171 categories and leave substantial accuracy headroom. See `briefing/evaluation.md` for the predictor contract and enforced budgets.
+The environment includes a runnable published reference, a constant-category baseline, independent visible and hidden evaluators, and offline model and data downloads. The fixed 2500-image splits cover all 171 categories and leave substantial accuracy headroom. Every method sees each photograph at the same fixed input-resolution limit and is scored at the original resolution, within audited parameter (125M) and arithmetic (500 GFLOPs per image) budgets. See `briefing/evaluation.md` for the predictor contract and enforced budgets.

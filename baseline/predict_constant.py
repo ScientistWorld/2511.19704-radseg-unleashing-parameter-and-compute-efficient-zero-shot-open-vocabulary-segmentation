@@ -20,8 +20,8 @@ class Predictor:
     def __init__(self, classes, label="person"):
         self.value = classes.index(label)
 
-    def predict(self, image):
-        return np.full((image.height, image.width), self.value, dtype=np.uint8)
+    def predict(self, image, output_size):
+        return np.full(tuple(output_size), self.value, dtype=np.uint8)
 
 
 def main() -> None:

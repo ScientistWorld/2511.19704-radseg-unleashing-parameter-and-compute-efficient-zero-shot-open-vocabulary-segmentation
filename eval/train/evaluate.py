@@ -37,10 +37,12 @@ EXPERIMENT = "coco_stuff_ovss"
 SLICE = "train"
 NUM_CLASSES = 171
 IGNORE = 255
-MAX_GFLOPS = 1200.0
+# Compute budget: the paper's heaviest efficient configuration (mid-resolution
+# RADSeg+ with mask refinement) measures ~430 GFLOPs/image here; the budget
+# admits it with headroom and excludes compute-for-accuracy brute force.
+MAX_GFLOPS = 500.0
 WORST = {"miou": 0.0, "active_params_M": 125.0, "gflops": MAX_GFLOPS}
 MAX_PARAM_M = 125.0
-MAX_VISION_MODELS = 1
 ANON_SALT = b"coco-stuff-ovss-visible-anon"
 
 _UNUSED_RAW = {11, 25, 28, 29, 44, 65, 67, 68, 70, 82, 90}
@@ -153,9 +155,9 @@ def resources(pred_dir: Path, n_images: int) -> dict:
         work += count * flop
     gflops = work / max(n_images, 1) / 1e9
     if not math.isfinite(params) or not 0 <= params <= MAX_PARAM_M:
-        raise ValueError(f"measured active parameters {params:.3f}M exceeds 125M")
+        raise ValueError(f"measured active parameters {params:.3f}M exceeds {MAX_PARAM_M:g}M")
     if not math.isfinite(gflops) or not 0 <= gflops <= MAX_GFLOPS:
-        raise ValueError(f"measured inference work {gflops:.3f} GFLOPs/image exceeds 1200")
+        raise ValueError(f"measured inference work {gflops:.3f} GFLOPs/image exceeds {MAX_GFLOPS:g}")
     return {"active_params_M": params, "gflops": gflops}
 
 

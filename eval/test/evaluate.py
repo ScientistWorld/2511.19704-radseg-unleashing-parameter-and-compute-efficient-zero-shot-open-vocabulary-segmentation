@@ -37,10 +37,12 @@ SLICE = "test"
 NUM_CLASSES = 171
 IGNORE = 255
 EXPECTED_IMAGES = 2500
-MAX_GFLOPS = 1200.0
+# Compute budget: the paper's heaviest efficient configuration (mid-resolution
+# RADSeg+ with mask refinement) measures ~430 GFLOPs/image here; the budget
+# admits it with headroom and excludes compute-for-accuracy brute force.
+MAX_GFLOPS = 500.0
 WORST = {"miou": 0.0, "active_params_M": 125.0, "gflops": MAX_GFLOPS}
 MAX_PARAM_M = 125.0
-MAX_VISION_MODELS = 1
 MAGIC = b"RGHOLD1\n"
 KEY = b"coco-stuff-ovss-heldout-store-v3"
 
@@ -182,9 +184,9 @@ def resources(pred_dir: Path, n_images: int) -> dict:
         work += count * flop
     gflops = work / max(n_images, 1) / 1e9
     if not math.isfinite(params) or not 0 <= params <= MAX_PARAM_M:
-        raise ValueError(f"measured active parameters {params:.3f}M exceeds 125M")
+        raise ValueError(f"measured active parameters {params:.3f}M exceeds {MAX_PARAM_M:g}M")
     if not math.isfinite(gflops) or not 0 <= gflops <= MAX_GFLOPS:
-        raise ValueError(f"measured inference work {gflops:.3f} GFLOPs/image exceeds 1200")
+        raise ValueError(f"measured inference work {gflops:.3f} GFLOPs/image exceeds {MAX_GFLOPS:g}")
     return {"active_params_M": params, "gflops": gflops}
 
 
@@ -283,9 +285,10 @@ def main() -> int:
 
     try:
         index, payload = load_store()
+        del payload  # labels are decoded again only after each predictor returns
         problems = check_images(index)
     except Exception as exc:  # noqa: BLE001
-        index, payload, problems = None, None, [f"hidden store unreadable: {exc}"]
+        index, problems = None, [f"hidden store unreadable: {exc}"]
     if problems:
         msg = f"test environment broken ({len(problems)} problem(s), e.g. {problems[:3]}); every method scored as failed"
         for name in status:
@@ -319,7 +322,11 @@ def main() -> int:
                     print(f"[test] {name}: predictor log tail:\n{_tail(log_path)}", flush=True)
                 else:
                     stats_path = Path(stats_dir) / f"{name}.npz" if stats_dir else None
+                    scored_index, payload = load_store()
+                    if scored_index != index:
+                        raise ValueError("hidden store changed during evaluation")
                     miou, err = score(pred_dir, index, payload, stats_path)
+                    del payload
                     if miou is not None and math.isfinite(miou) and 0 <= miou <= 100:
                         results[name] = {"miou": miou, **resources(pred_dir, len(index))}
                         st["ok"] = True

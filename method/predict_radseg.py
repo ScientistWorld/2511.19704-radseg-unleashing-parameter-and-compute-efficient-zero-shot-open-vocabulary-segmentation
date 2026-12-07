@@ -4,7 +4,10 @@
 
 Reads every image in DIR, segments it into the classes listed in FILE (line i
 = class index i) and writes DIR_OUT/<stem>.png (uint8 class indices at the
-image's original size).  Default options are the paper's RADSeg-base
+image's original size).  Under the gym evaluators, `Predictor.predict` receives
+the photograph already resized to the input-resolution limit (shorter side 448)
+and the original size at which labels are scored; the internal MMCV-style
+resize below is then the identity.  Default options are the paper's RADSeg-base
 mid-resolution COCO-Stuff setting: RADIOv3-B, SigLIP2 CLS adaptor on dense
 tokens, SCRA and SCGA with temperature 10, prompt denoising 0.5, shorter side
 448, 336/224 sliding windows.
@@ -141,10 +144,10 @@ class Predictor:
         self.scales = [int(s) for s in args.tta_scales.split(",") if s.strip()]
 
 
-    def predict(self, image):
+    def predict(self, image, output_size=None):
         import cv2
         args, model = self.args, self.model
-        width, height = image.size
+        height, width = output_size if output_size is not None else (image.height, image.width)
         x = pil_to_rgb255(image, model.device)
         if self.scales:
             pred = tta_predict(model, x, (height, width), self.scales, args.tta_flip,
@@ -153,8 +156,9 @@ class Predictor:
             # MMCV imrescale, used by the released Resize((2048,448),keep_ratio=True).
             # Its +0.5 rounding and OpenCV interpolation precede the released
             # encoder's own patch-alignment resize; no early multiple-of-16 floor.
-            factor = min(2048 / max(height, width), args.shorter_side / min(height, width))
-            size = (int(width * factor + 0.5), int(height * factor + 0.5))
+            in_w, in_h = image.size
+            factor = min(2048 / max(in_h, in_w), args.shorter_side / min(in_h, in_w))
+            size = (int(in_w * factor + 0.5), int(in_h * factor + 0.5))
             resized = Image.fromarray(cv2.resize(np.asarray(image), size, interpolation=cv2.INTER_LINEAR))
             xs = preprocess_radseg_image(pil_to_rgb255(resized, model.device),
                                          args.preprocess_mode, self.radio_pre)
@@ -171,7 +175,9 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     with torch.inference_mode():
         for path in tqdm(sorted(args.images.glob("*.jpg"))):
-            Image.fromarray(predictor.predict(Image.open(path).convert("RGB"))).save(args.output / (path.stem + ".png"))
+            image = Image.open(path).convert("RGB")
+            pred = predictor.predict(image, (image.height, image.width))
+            Image.fromarray(pred).save(args.output / (path.stem + ".png"))
 
 
 if __name__ == "__main__":
