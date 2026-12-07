@@ -1,22 +1,14 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Reproduce the reference end to end (needs one GPU, ~25 min):
+#   register the constant baseline and RADSeg, score both on the visible split
+#   (scoring/scores_train.json, copied to scoring/scores.json) and on the hidden
+#   test (scoring/scores_test.json).
+# Assumes scripts/download.sh has populated data/downloads/.
 
 set -e
-
-cd /home/user
-
-MAX_IMAGES="${MAX_IMAGES:-500}" bash scripts/baseline.sh
-MAX_IMAGES="${MAX_IMAGES:-500}" bash scripts/method.sh
+cd "$(dirname "$0")/.."
+bash scripts/baseline.sh
+bash scripts/method.sh
+bash scripts/evaluate_train.sh
+cp scoring/scores_train.json scoring/scores.json
+bash scripts/evaluate_test.sh

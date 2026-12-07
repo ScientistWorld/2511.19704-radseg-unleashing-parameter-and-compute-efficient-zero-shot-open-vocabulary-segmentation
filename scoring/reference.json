@@ -1,32 +1,29 @@
 {
   "experiments": {
     "coco_stuff_ovss": {
-      "description": "COCO-Stuff 164k validation open-vocabulary semantic segmentation, matching the paper's closest reported mid-resolution 2D benchmark.",
+      "description": "Zero-shot open-vocabulary semantic segmentation of COCO-Stuff 164k val2017 (171 classes, mid-resolution setting). Methods are run by the evaluator on 2500 hidden val images; mIoU over the fixed 171-class vocabulary. A method must stay within one vision encoder and 125M vision-encoder parameters, otherwise the run is scored as failed.",
       "weight": 1.0,
       "primary_metric": "miou",
       "metrics": {
         "miou": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Class-balanced intersection-over-union for dense open-vocabulary segmentation."
-        },
-        "param_count_M": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Vision-encoder parameter count in millions, preserving the paper's efficiency constraint."
-        },
-        "vision_models": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Number of vision encoders used by the method, penalizing multi-model cascades."
+          "description": "Mean intersection-over-union (percent) over the 171 COCO-Stuff classes, accumulated over all 2500 hidden test images (classes absent from both ground truth and prediction are skipped). A failed run scores 0."
         }
       },
       "results": {
         "constant_person": {"type": "baseline"},
-        "trident_base": {"type": "baseline", "miou": 28.24, "param_count_M": 264.0, "vision_models": 3},
-        "radseg": {"type": "proposed", "miou": 30.76, "param_count_M": 105.0, "vision_models": 1},
-        "radseg_plus": {"type": "proposed", "miou": 32.45, "param_count_M": 125.0, "vision_models": 1}
-      }
+        "trident_base": {"type": "baseline", "miou": 28.24},
+        "radseg": {"type": "proposed", "miou": 30.76},
+        "radseg_plus": {"type": "proposed", "miou": 32.45}
+      },
+      "_paper_resources": {
+        "_note": "Paper-reported vision-encoder parameter counts (Table A.5) and number of vision models, unchanged. They are no longer ranked metrics: the evaluator enforces the budget (<= 125M parameters, <= 1 vision encoder) as a pass/fail constraint on each method's declaration.",
+        "trident_base": {"param_count_M": 264.0, "vision_models": 3},
+        "radseg": {"param_count_M": 105.0, "vision_models": 1},
+        "radseg_plus": {"param_count_M": 125.0, "vision_models": 1}
+      },
+      "_note": "Paper numbers are on all 5000 COCO-Stuff val images; the gym's hidden test is a random 2500-image half of the same set (the red-team measured the reproduced method at 30.75 on all 5000 images). trident_base and radseg_plus are paper numbers, not runs of this gym."
     }
   }
 }

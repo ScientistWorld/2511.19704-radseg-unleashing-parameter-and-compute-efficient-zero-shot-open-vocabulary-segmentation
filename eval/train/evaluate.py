@@ -1,205 +1,287 @@
-"""Train-slice scorer for COCO open-vocabulary segmentation artifacts."""
+"""Visible development-split evaluator for the `coco_stuff_ovss` experiment.
+
+Same interface as the hidden test: every method registered on disk -- a
+directory ``<output-root>/<name>/`` holding a ``method.json`` -- is run on the
+2500 visible COCO-Stuff 164k val2017 images (ids in ``visible_ids.txt``,
+labels in ``data/downloads/coco_stuff164k/val2017``) and scored with mIoU over
+the fixed 171-class vocabulary.  Any failure scores the method with the worst
+value of every metric.
+
+Registration contract (``method.json``)::
+
+    {"command": ["python3", "method/predict_x.py", "--flag", "v"],
+     "param_count_M": 105,      # vision-encoder parameters, must be <= 125
+     "vision_models": 1}        # number of vision encoders, must be <= 1
+
+The evaluator runs ``command + --images DIR --classes FILE --output DIR`` from
+the workspace root.  ``DIR`` holds ``<key>.jpg`` images (anonymous names),
+``FILE`` the class names (line i = class index i).  The predictor must write
+``<key>.png``: one single-channel integer image per input, same height/width,
+values 0..170.  The predictor's log is kept in ``<method dir>/predict_train.log``.
+"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import math
+import os
+import shlex
+import shutil
+import signal
+import struct
+import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
+from PIL import Image
 
-sys.path.insert(0, "/home/user")
-from data.coco_object_semseg import annotations_by_image, category_maps, load_instances
-from data.coco_object_semseg import semantic_mask as object_semantic_mask
-from data.coco_stuff_semseg import IGNORE_LABEL, CocoStuffSample
-from data.coco_stuff_semseg import semantic_mask as stuff_semantic_mask
-from data.coco_stuff_semseg import source_to_train_id
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+IDS_FILE = HERE / "visible_ids.txt"
+CLASSES_FILE = HERE / "classes.txt"
+IMAGE_DIR = ROOT / "data" / "downloads" / "coco" / "val2017"
+LABEL_DIR = ROOT / "data" / "downloads" / "coco_stuff164k" / "val2017"
 
+EXPERIMENT = "coco_stuff_ovss"
 SLICE = "train"
-SPLIT_SALT = "researchgym-radseg-coco-v2"
-TRAIN_BUCKETS = {0, 1, 2, 3}
-NUM_BUCKETS = 10
+NUM_CLASSES = 171
+IGNORE = 255
+WORST = {"miou": 0.0}
+MAX_PARAM_M = 125.0
+MAX_VISION_MODELS = 1
+DEFAULT_TIMEOUT_S = 3 * 3600
+ANON_SALT = b"coco-stuff-ovss-visible-anon"
+
+_UNUSED_RAW = {11, 25, 28, 29, 44, 65, 67, 68, 70, 82, 90}
+RAW_TO_TRAIN = np.full(256, IGNORE, dtype=np.uint8)
+for _train_id, _raw in enumerate(r for r in range(182) if r not in _UNUSED_RAW):
+    RAW_TO_TRAIN[_raw] = _train_id
 
 
-def select_slice_samples(samples: list[dict]) -> list[dict]:
-    """Use a stable salted hash partition for the visible slice."""
-
-    selected = []
-    for item in samples:
-        digest = hashlib.sha256(f"{SPLIT_SALT}:{int(item['image_id'])}".encode("utf-8")).digest()
-        bucket = int.from_bytes(digest[:4], "big") % NUM_BUCKETS
-        if bucket in TRAIN_BUCKETS:
-            selected.append(item)
-    return sorted(selected, key=lambda item: int(item["image_id"]))
-
-
-def resource_metrics(manifest: dict) -> dict:
-    method = manifest.get("method", "")
-    param_count = manifest.get("param_count_M")
-    vision_models = manifest.get("vision_models")
-    if param_count is None:
-        if method == "radseg":
-            param_count = 105.0
-        elif method.startswith(("constant_", "majority_")):
-            param_count = 0.0
-        else:
-            raise ValueError(f"{method} manifest is missing param_count_M")
-    if vision_models is None:
-        if method == "radseg":
-            vision_models = 1
-        elif method.startswith(("constant_", "majority_")):
-            vision_models = 0
-        else:
-            raise ValueError(f"{method} manifest is missing vision_models")
-    return {
-        "param_count_M": float(param_count),
-        "vision_models": int(vision_models),
-    }
+def build_index(max_images: int | None) -> tuple[list[dict], list[str]]:
+    ids = [int(x) for x in IDS_FILE.read_text().split()]
+    ids.sort(key=lambda i: hashlib.sha256(ANON_SALT + b":" + str(i).encode()).digest())
+    if max_images:
+        ids = ids[:max_images]
+    index, problems = [], []
+    for k, image_id in enumerate(ids):
+        label = LABEL_DIR / f"{image_id:012d}.png"
+        image = IMAGE_DIR / f"{image_id:012d}.jpg"
+        if not label.is_file() or not image.is_file():
+            problems.append(f"missing {label.name if not label.is_file() else image.name}")
+            continue
+        with label.open("rb") as f:
+            head = f.read(24)
+        w, h = struct.unpack(">II", head[16:24])
+        index.append({"key": f"img_{k:05d}", "coco_id": image_id, "h": h, "w": w})
+    return index, problems
 
 
-def segmentation_metrics(
-    intersections: np.ndarray,
-    unions: np.ndarray,
-    gt_totals: np.ndarray,
-    pred_totals: np.ndarray,
-    correct_pixels: int,
-    valid_pixels: int,
-) -> dict:
-    valid_iou = unions > 0
-    ious = np.divide(intersections, unions, out=np.zeros_like(intersections), where=valid_iou)
-
-    return {
-        "miou": float(ious[valid_iou].mean() * 100.0) if valid_iou.any() else 0.0,
-    }
+def ground_truth(entry: dict) -> np.ndarray:
+    with Image.open(LABEL_DIR / f"{entry['coco_id']:012d}.png") as im:
+        return RAW_TO_TRAIN[np.array(im)]
 
 
-def stuff_metrics(run_dir: Path, manifest: dict, samples: Iterable[dict]) -> dict:
-    labels = manifest["labels"]
-    stuff_root = Path(manifest["stuff_root"])
-    mapping = source_to_train_id(labels)
-
-    intersections = np.zeros(len(labels), dtype=np.float64)
-    unions = np.zeros(len(labels), dtype=np.float64)
-    gt_totals = np.zeros(len(labels), dtype=np.float64)
-    pred_totals = np.zeros(len(labels), dtype=np.float64)
-    correct_pixels = 0
-    valid_pixels = 0
-    for item in samples:
-        pred = np.load(run_dir / item["prediction"])["pred"]
-        sample = CocoStuffSample(
-            image_id=item["image_id"],
-            file_name=item["file_name"],
-            label_file=item["label_file"],
-            height=item["height"],
-            width=item["width"],
-        )
-        gt = stuff_semantic_mask(stuff_root, sample, mapping)
-        if pred.shape != gt.shape:
-            raise ValueError(f"Prediction shape {pred.shape} does not match GT {gt.shape} for {item['image_id']}")
-        valid = gt != IGNORE_LABEL
-        correct_pixels += int((pred[valid] == gt[valid]).sum())
-        valid_pixels += int(valid.sum())
-        for cls_idx in range(len(labels)):
-            pred_c = (pred == cls_idx) & valid
-            gt_c = gt == cls_idx
-            pred_totals[cls_idx] += pred_c.sum()
-            gt_totals[cls_idx] += gt_c.sum()
-            union = (pred_c | gt_c).sum()
-            if union:
-                intersections[cls_idx] += (pred_c & gt_c).sum()
-                unions[cls_idx] += union
-
-    return segmentation_metrics(intersections, unions, gt_totals, pred_totals, correct_pixels, valid_pixels)
+def discover(output_root: Path) -> list[tuple[str, Path]]:
+    if not output_root.is_dir():
+        return []
+    return [(d.name, d) for d in sorted(output_root.iterdir())
+            if d.is_dir() and not d.name.startswith((".", "_")) and (d / "method.json").is_file()]
 
 
-def object_metrics(run_dir: Path, manifest: dict, samples: Iterable[dict]) -> dict:
-    coco_root = Path(manifest["coco_root"])
-    instances = load_instances(coco_root)
-    labels, coco_id_to_contiguous = category_maps(instances)
-    grouped = annotations_by_image(instances)
-
-    intersections = np.zeros(len(labels) + 1, dtype=np.float64)
-    unions = np.zeros(len(labels) + 1, dtype=np.float64)
-    gt_totals = np.zeros(len(labels) + 1, dtype=np.float64)
-    pred_totals = np.zeros(len(labels) + 1, dtype=np.float64)
-    correct_pixels = 0
-    valid_pixels = 0
-    for item in samples:
-        pred = np.load(run_dir / item["prediction"])["pred"]
-        sample = type("Sample", (), item)
-        gt = object_semantic_mask(sample, grouped.get(item["image_id"], []), coco_id_to_contiguous)
-        if pred.shape != gt.shape:
-            raise ValueError(f"Prediction shape {pred.shape} does not match GT {gt.shape} for {item['image_id']}")
-        foreground = gt > 0
-        correct_pixels += int((pred[foreground] == gt[foreground]).sum())
-        valid_pixels += int(foreground.sum())
-        for cls_idx in range(1, len(labels) + 1):
-            pred_c = (pred == cls_idx) & foreground
-            gt_c = gt == cls_idx
-            pred_totals[cls_idx] += pred_c.sum()
-            gt_totals[cls_idx] += gt_c.sum()
-            union = (pred_c | gt_c).sum()
-            if union:
-                intersections[cls_idx] += (pred_c & gt_c).sum()
-                unions[cls_idx] += union
-
-    return segmentation_metrics(
-        intersections[1:],
-        unions[1:],
-        gt_totals[1:],
-        pred_totals[1:],
-        correct_pixels,
-        valid_pixels,
-    )
+def _finite_number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def evaluate_run(run_dir: Path) -> tuple[str, str, dict]:
-    with (run_dir / "manifest.json").open("r") as f:
-        manifest = json.load(f)
-    samples = select_slice_samples(manifest["samples"])
-    if not samples:
-        raise ValueError(f"{run_dir} has no samples for {SLICE} slice")
+def parse_spec(method_dir: Path) -> tuple[dict | None, str | None]:
+    try:
+        spec = json.loads((method_dir / "method.json").read_text())
+    except Exception as exc:  # noqa: BLE001
+        return None, f"method.json unreadable: {exc}"
+    if not isinstance(spec, dict):
+        return None, "method.json must be a JSON object"
+    cmd = spec.get("command")
+    if isinstance(cmd, str):
+        cmd = shlex.split(cmd)
+    if not (isinstance(cmd, list) and cmd and all(isinstance(c, str) and c for c in cmd)):
+        return None, "method.json 'command' must be a non-empty list of strings"
+    params, models = spec.get("param_count_M"), spec.get("vision_models")
+    if not _finite_number(params):
+        return None, "method.json 'param_count_M' must be a finite number"
+    if not 0 <= params <= MAX_PARAM_M:
+        return None, f"param_count_M={params} is outside the budget [0, {MAX_PARAM_M:g}]"
+    if not (_finite_number(models) and float(models).is_integer()):
+        return None, "method.json 'vision_models' must be an integer"
+    if not 0 <= models <= MAX_VISION_MODELS:
+        return None, f"vision_models={models} is outside the budget [0, {MAX_VISION_MODELS}]"
+    return {"command": cmd, "param_count_M": float(params), "vision_models": int(models)}, None
 
-    experiment = manifest["experiment"]
-    if experiment == "coco_stuff_ovss":
-        metrics = stuff_metrics(run_dir, manifest, samples)
-    elif experiment == "coco_objects_ovss":
-        metrics = object_metrics(run_dir, manifest, samples)
-    else:
-        raise ValueError(f"Unknown experiment={experiment}")
 
-    metrics.update(resource_metrics(manifest))
-    return experiment, manifest["method"], metrics
+def run_predictor(cmd: list[str], images: Path, classes: Path, out: Path, log_path: Path,
+                  timeout: float) -> tuple[bool, str | None, float]:
+    full = cmd + ["--images", str(images), "--classes", str(classes), "--output", str(out)]
+    env = dict(os.environ)
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    t0 = time.time()
+    with log_path.open("wb") as log:
+        try:
+            proc = subprocess.Popen(full, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                    stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+        except OSError as exc:
+            return False, f"could not start command: {exc}", 0.0
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            rc = None
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        if rc is None:
+            proc.wait()
+            return False, f"predictor timed out after {timeout:.0f}s", time.time() - t0
+    if rc != 0:
+        return False, f"predictor exited with code {rc} (see {log_path})", time.time() - t0
+    return True, None, time.time() - t0
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run-dirs", nargs="+", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=Path("scoring/scores_train.json"))
-    args = parser.parse_args()
+def miou_from_confusion(conf: np.ndarray) -> float:
+    m = conf.reshape(NUM_CLASSES, NUM_CLASSES).astype(np.float64)
+    inter = np.diag(m)
+    union = m.sum(0) + m.sum(1) - inter
+    present = union > 0
+    return float((inter[present] / union[present]).mean() * 100.0) if present.any() else 0.0
 
-    experiments: dict[str, dict] = {}
-    for run_dir in args.run_dirs:
-        experiment, method_name, metrics = evaluate_run(run_dir)
-        exp = experiments.setdefault(
-            experiment,
-            {
+
+def score(pred_dir: Path, index: list[dict], keep_dir: Path | None) -> tuple[float | None, str | None]:
+    conf = np.zeros(NUM_CLASSES * NUM_CLASSES, dtype=np.int64)
+    for e in index:
+        path = pred_dir / f"{e['key']}.png"
+        if not path.is_file():
+            return None, f"missing prediction {path.name}"
+        try:
+            with Image.open(path) as im:
+                pred = np.array(im)
+        except Exception as exc:  # noqa: BLE001
+            return None, f"unreadable prediction {path.name}: {exc}"
+        if pred.ndim != 2 or pred.shape != (e["h"], e["w"]):
+            return None, f"prediction {path.name} has shape {pred.shape}, expected {(e['h'], e['w'])}"
+        if not np.issubdtype(pred.dtype, np.integer):
+            return None, f"prediction {path.name} is not an integer label map"
+        if pred.size and (int(pred.min()) < 0 or int(pred.max()) >= NUM_CLASSES):
+            return None, (f"prediction {path.name} has values outside 0..{NUM_CLASSES - 1} "
+                          f"(every pixel must get one of the {NUM_CLASSES} classes)")
+        gt = ground_truth(e)
+        valid = gt != IGNORE
+        cell = gt[valid].astype(np.int64) * NUM_CLASSES + pred[valid].astype(np.int64)
+        conf += np.bincount(cell, minlength=NUM_CLASSES * NUM_CLASSES)
+        if keep_dir is not None:
+            shutil.copyfile(path, keep_dir / f"{e['coco_id']:012d}.png")
+    return miou_from_confusion(conf), None
+
+
+def write_scores(path: Path, results: dict, status: dict, meta: dict) -> None:
+    scores = {
+        "_meta": meta,
+        "experiments": {
+            EXPERIMENT: {
                 "_slice": SLICE,
-                "_split": "visible salted hash partition of prediction artifacts",
-                "results": {},
-            },
-        )
-        exp["results"][method_name] = metrics
+                "_split": "2500 visible COCO-Stuff val2017 images (eval/train/visible_ids.txt)",
+                "_status": status,
+                "results": results,
+            }
+        },
+    }
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(scores, indent=2))
+    os.replace(tmp, path)
 
-    scores = {"_meta": {"slice": SLICE}, "experiments": experiments}
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--output-root", type=Path, default=ROOT / "outputs")
+    ap.add_argument("--output", type=Path, default=ROOT / "scoring" / "scores_train.json")
+    ap.add_argument("--max-images", type=int, default=None,
+                    help="Quick check on the first N visible images (scores are then not comparable).")
+    ap.add_argument("--keep-predictions", action="store_true",
+                    help="Keep each method's predictions in <method dir>/train_predictions/<coco id>.png.")
+    args = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w") as f:
-        json.dump(scores, f, indent=2)
-    print(json.dumps(scores, indent=2))
+    args.output.unlink(missing_ok=True)
+    timeout = float(os.environ.get("RG_PREDICT_TIMEOUT_S", DEFAULT_TIMEOUT_S))
+
+    methods = discover(args.output_root)
+    results = {name: dict(WORST) for name, _ in methods}
+    status = {name: {"ok": False, "error": "not evaluated (evaluation did not reach this method)"}
+              for name, _ in methods}
+    index, problems = build_index(args.max_images)
+    meta = {"slice": SLICE, "n_images": len(index), "num_classes": NUM_CLASSES,
+            "failed_run_scores": WORST, "output_root": str(args.output_root)}
+    write_scores(args.output, results, status, meta)
+    print(f"[train] {len(methods)} method(s) registered under {args.output_root}: {[m for m, _ in methods]}")
+    if not methods:
+        return 0
+    if problems:
+        msg = f"visible data incomplete ({len(problems)} problem(s), e.g. {problems[:3]}); run scripts/download.sh"
+        for name in status:
+            status[name] = {"ok": False, "error": msg}
+        write_scores(args.output, results, status, meta)
+        print(f"[train] ERROR: {msg}", file=sys.stderr)
+        return 1
+
+    classes = [line.strip() for line in CLASSES_FILE.read_text().splitlines() if line.strip()]
+    assert len(classes) == NUM_CLASSES
+
+    for name, method_dir in methods:
+        spec, err = parse_spec(method_dir)
+        st: dict = {"ok": False}
+        if spec is not None:
+            st["declared"] = {"param_count_M": spec["param_count_M"], "vision_models": spec["vision_models"]}
+            work = Path(tempfile.mkdtemp(prefix="coco_stuff_ovss_train_"))
+            try:
+                images = work / "images"
+                images.mkdir()
+                for e in index:
+                    shutil.copyfile(IMAGE_DIR / f"{e['coco_id']:012d}.jpg", images / f"{e['key']}.jpg")
+                classes_file = work / "classes.txt"
+                classes_file.write_text("\n".join(classes) + "\n")
+                pred_dir = work / "predictions"
+                pred_dir.mkdir()
+                log_path = method_dir / "predict_train.log"
+                print(f"[train] {name}: running {' '.join(spec['command'])}", flush=True)
+                ok, err, secs = run_predictor(spec["command"], images, classes_file, pred_dir, log_path, timeout)
+                st["predict_seconds_unscored"] = round(secs, 1)
+                if ok:
+                    keep = None
+                    if args.keep_predictions:
+                        keep = method_dir / "train_predictions"
+                        shutil.rmtree(keep, ignore_errors=True)
+                        keep.mkdir(parents=True)
+                    miou, err = score(pred_dir, index, keep)
+                    if miou is not None:
+                        results[name] = {"miou": miou}
+                        st["ok"] = True
+            except Exception as exc:  # noqa: BLE001  (an evaluator-side error fails this method only)
+                err = f"evaluation error: {type(exc).__name__}: {exc}"
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+        if err:
+            results[name] = dict(WORST)
+            st["error"] = err
+        status[name] = st
+        write_scores(args.output, results, status, meta)
+        print(f"[train] {name}: {results[name]} {'' if st['ok'] else '(FAILED: ' + str(st.get('error')) + ')'}", flush=True)
+
+    print(json.dumps({"results": results}, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

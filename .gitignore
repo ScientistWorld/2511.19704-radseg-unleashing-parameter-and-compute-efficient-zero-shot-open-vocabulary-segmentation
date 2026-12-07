@@ -231,3 +231,9 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Hardening harness scratch (registered variant/shortcut methods, resume markers)
+hardening/_outputs/
+hardening/_state/
+# Per-image statistics derived from hidden labels (deleted after analysis)
+eval/test/.stats/
