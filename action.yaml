@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final hardening check: smoke of new audit routes (before/after), reference + 2 baselines on both splits (reproduce.sh), RADSeg+ paired on hidden test, worker-overwrite replay before/after, shortcut replay, analysis, verify, validate (~2.5 h)"
+notes: "Final hardening: evaluator snapshots close the run-time worker-overwrite shortcut (victim 100.0 -> 0.051), audit counts out=/in-place/fused/thread routes (all 0 GFLOPs -> over budget), paper Base added as baseline (27.70); reference unchanged 30.93 hidden / 105.8M / 807 GFLOPs, RADSeg+ +1.75 [1.59,1.96]"
