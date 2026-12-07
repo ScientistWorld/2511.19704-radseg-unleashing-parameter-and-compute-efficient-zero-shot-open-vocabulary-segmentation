@@ -1,8 +1,20 @@
 """Independent train scorer: fixed inputs, raw predictions and audited work.
 See briefing/evaluation.md for the generic predictor interface.
+
+The worker program and the visible labels are read once at startup.
+Predictors run afterwards, in a worker copy inside a fresh per-method
+directory, so files a predictor writes cannot change how later methods are run
+or scored.
 """
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# Nothing is ever imported from the evaluator directory after startup.
+sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != HERE]
 
 import argparse
 import hashlib
@@ -15,16 +27,14 @@ import shutil
 import signal
 import struct
 import subprocess
-import sys
 import tempfile
 import time
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-HERE = Path(__file__).resolve().parent
+WORKER = HERE / "worker.py"
 IDS_FILE = HERE / "visible_ids.txt"
 CLASSES_FILE = HERE / "classes.txt"
 IMAGE_DIR = ROOT / "data" / "downloads" / "coco" / "val2017"
@@ -109,11 +119,13 @@ def parse_spec(method_dir: Path) -> tuple[dict | None, str | None]:
         return None, f"invalid registration: {exc}"
 
 
-def run_predictor(spec: dict, images: Path, classes: Path, out: Path,
+def run_predictor(spec: dict, worker_source: bytes, images: Path, classes: Path, out: Path,
                   log_path: Path) -> tuple[bool, str | None]:
     spec_path = out.parent / "worker_spec.json"
     spec_path.write_text(json.dumps(spec))
-    full = [sys.executable, str(HERE / "worker.py"), "--spec", str(spec_path),
+    worker = out.parent / "worker.py"           # startup snapshot, fresh per method
+    worker.write_bytes(worker_source)
+    full = [sys.executable, str(worker), "--root", str(ROOT), "--spec", str(spec_path),
             "--images", str(images), "--classes", str(classes), "--output", str(out)]
     with log_path.open("wb") as log:
         try:
@@ -140,6 +152,8 @@ def resources(pred_dir: Path, n_images: int) -> dict:
     for event, count in raw["operations"]:
         if type(count) is not int or count < 0:
             raise ValueError("invalid operation count")
+        if event[0] == "unauditable":
+            raise ValueError(f"inference operation {event[1:]} could not be audited")
         kind, a, b, *tail = event
         product(a); product(b)
         if kind == "mm":
@@ -236,6 +250,7 @@ def main() -> int:
             "failed_run_scores": WORST, "output_root": str(args.output_root)}
     write_scores(args.output, results, status, meta)
     try:
+        worker_source = WORKER.read_bytes()      # startup snapshot
         index, problems = build_index(args.max_images)
         meta["n_images"] = len(index)
     except Exception as exc:
@@ -271,7 +286,7 @@ def main() -> int:
                 pred_dir.mkdir()
                 log_path = method_dir / "predict_train.log"
                 print(f"[train] {name}: running {spec['entrypoint']}", flush=True)
-                ok, err = run_predictor(spec, images, classes_file, pred_dir, log_path)
+                ok, err = run_predictor(spec, worker_source, images, classes_file, pred_dir, log_path)
                 if ok:
                     keep = None
                     if args.keep_predictions:

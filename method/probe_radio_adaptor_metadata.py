@@ -66,7 +66,7 @@ def main() -> None:
         type=Path,
         default=Path("data/downloads/torch/hub/checkpoints/c-radio_v3-b_half.pth.tar"),
     )
-    parser.add_argument("--output", type=Path, default=Path("scoring/radio_adaptor_metadata.json"))
+    parser.add_argument("--output", type=Path, default=Path("notes/reproduction_probes/radio_adaptor_metadata.json"))
     args = parser.parse_args()
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=False)

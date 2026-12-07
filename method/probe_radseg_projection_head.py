@@ -57,7 +57,7 @@ def main() -> None:
     parser.add_argument("--max-images", type=int, default=8)
     parser.add_argument("--shorter-side", type=int, default=448)
     parser.add_argument("--preprocess-mode", default="mmseg_rgb", choices=("mmseg_rgb", "mmseg_bgr", "radio_external"))
-    parser.add_argument("--output", type=Path, default=Path("scoring/radseg_projection_head_probe.json"))
+    parser.add_argument("--output", type=Path, default=Path("notes/reproduction_probes/radseg_projection_head_probe.json"))
     args = parser.parse_args()
 
     os.environ.setdefault("TORCH_HOME", "/home/user/data/downloads/torch")

@@ -16,7 +16,8 @@ Implement `Predictor(classes, **options)` and `predict(image, output_size)`.
 - `image` is a PIL RGB photograph that the evaluator has already resized to the benchmark's fixed input-resolution limit: aspect ratio kept, shorter side 448 pixels, longer side at most 2048 (OpenCV bilinear, MMCV-style `+0.5` rounding). No method sees an evaluation photograph at a higher resolution. A method may work at this resolution or lower, or resample internally, within the compute budget.
 - `output_size` is the `(height, width)` of the original photograph. Return a two-dimensional integer NumPy array or torch tensor of exactly that shape, with every pixel assigned an index from 0 to 170. Labels are scored at the original resolution.
 - The evaluator calls your procedure, writes the raw predictions and computes the metrics. You may implement your own architecture, aggregation, refinement or inference procedure.
-- Register all inference weights as PyTorch module parameters, and perform expensive learned operations through eager PyTorch inside `predict`. Bypassing the audit violates the contract: native kernels, unregistered tensor weights, child processes, inference outside `predict`, or reading the evaluation photographs from disk at a higher resolution.
+- Register all inference weights as PyTorch module parameters, and perform expensive learned operations through eager PyTorch inside `predict`, on the thread that calls it. A module evaluated on any other thread fails the run, because the audit cannot see it. Bypassing the audit violates the contract: native kernels, compiled graphs, unregistered tensor weights, child processes, inference outside `predict`, or reading the evaluation photographs from disk at a higher resolution.
+- Every predictor runs in a fresh copy of the evaluator's worker. The evaluator reads its own programs, the class table and the hidden store once, before any predictor starts. Files a predictor writes therefore cannot change how later methods are run or scored.
 
 ## Running the evaluators
 
@@ -26,7 +27,11 @@ Run `bash scripts/evaluate_train.sh` for development and `bash scripts/evaluate_
 
 Dataset mIoU is accumulated from a 171-by-171 confusion matrix over the whole split. Void ground-truth pixels are ignored, and classes absent from both predictions and truth are excluded. It is not an average of per-image IoUs.
 
-The worker records unique active module-parameter tensor shapes, and the shapes of matrix-multiply family (including linear layers, `matmul` and `einsum`), convolution and attention operations during image inference. The scorer independently recomputes active parameter elements and arithmetic work from those shapes. The fixed budgets are:
+The worker records two kinds of shapes during image inference:
+- unique active module-parameter tensor shapes;
+- the shapes of matrix-multiply family, convolution and attention operations. These include linear layers, `matmul`, `einsum`, `tensordot`, `cdist`, `bilinear` and `multi_dot`, plus their `out=` and in-place forms.
+
+PyTorch's fused `MultiheadAttention`/`TransformerEncoderLayer` inference fast paths are switched off, so those modules run through audited operations. An operation the worker recognises but cannot measure fails the run. The scorer independently recomputes active parameter elements and arithmetic work from the recorded shapes. The fixed budgets are:
 
 - **parameters:** 125M active image-inference parameters;
 - **compute:** a mean of 2000 GFLOPs per image, about 2.5 times the reference's arithmetic.
@@ -37,7 +42,7 @@ Each of the following receives the worst value of every metric (mIoU 0, active p
 
 ## Ranking
 
-Ranking sums `abs(coefficient) * signed_improvement / attempt_standard_deviation` over metrics, using each metric's declared better direction. A metric with zero spread contributes zero, and reference scores come from the final reference test run. Only mIoU has a nonzero coefficient. The resource metrics are enforced constraints with coefficient zero, so resource savings can neither compensate for bad segmentation nor reverse a genuine accuracy improvement. No measured metric or method path has a wall-clock limit. The external job scheduler may still terminate a job; methods it does not reach keep all worst values.
+Ranking sums `abs(coefficient) * signed_improvement / attempt_standard_deviation` over metrics, using each metric's declared better direction. A metric with zero spread contributes zero, and reference scores come from the final reference test run. That run also scores two baselines for scale: a constant-category map and a simpler training-free dense-alignment recipe. Only mIoU has a nonzero coefficient. The resource metrics are enforced constraints with coefficient zero, so resource savings can neither compensate for bad segmentation nor reverse a genuine accuracy improvement. No measured metric or method path has a wall-clock limit. The external job scheduler may still terminate a job; methods it does not reach keep all worst values.
 
 ## Other notes
 

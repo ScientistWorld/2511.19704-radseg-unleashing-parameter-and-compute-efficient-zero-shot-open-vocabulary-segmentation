@@ -94,7 +94,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--coco-root", type=Path, default=Path("data/downloads/coco"))
     parser.add_argument("--stuff-root", type=Path, default=Path("data/downloads/coco_stuff164k"))
-    parser.add_argument("--output", type=Path, default=Path("scoring/radseg_summary_probe.json"))
+    parser.add_argument("--output", type=Path, default=Path("notes/reproduction_probes/radseg_summary_probe.json"))
     parser.add_argument("--max-images", type=int, default=24)
     parser.add_argument("--shorter-side", type=int, default=448)
     parser.add_argument("--preprocess-mode", choices=("mmseg_rgb", "mmseg_bgr", "radio_external"), default="radio_external")

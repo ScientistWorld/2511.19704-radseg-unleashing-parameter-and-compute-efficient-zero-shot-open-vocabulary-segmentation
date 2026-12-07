@@ -1,6 +1,6 @@
 #!/bin/bash
-# Reproduce the reference end to end (needs one GPU, ~25 min):
-#   register the constant baseline and RADSeg, score both on the visible split
+# Reproduce the reference end to end (needs one GPU, ~40 min):
+#   register the two baselines and RADSeg, score all three on the visible split
 #   (scoring/scores_train.json, copied to scoring/scores.json) and on the hidden
 #   test (scoring/scores_test.json).
 # Assumes scripts/download.sh has populated data/downloads/.

@@ -1,3 +1,5 @@
+> Historical record from an earlier iteration (old manifest/npz evaluators). The current design is described in `HARDENING.md` and `briefing/evaluation.md`.
+
 # Verification Report
 
 ## Initial Assessment

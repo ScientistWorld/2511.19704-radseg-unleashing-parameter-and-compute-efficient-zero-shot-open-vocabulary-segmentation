@@ -240,4 +240,5 @@ eval/test/.stats/
 
 # Final verification logs and protected transient label archives
 hardening/final_results/*.log
+hardening/check_results/*.log
 eval/test/.downloads/

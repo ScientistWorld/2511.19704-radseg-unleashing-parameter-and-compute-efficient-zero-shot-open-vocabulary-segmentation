@@ -30,4 +30,4 @@ This workspace runs the released RADSeg and RADIO code paths, patched only for o
 - 336/224 sliding windows;
 - the released MMCV resize.
 
-It is scored on the 2500 hidden images of COCO-Stuff 164k val2017. The evaluators present every image at the paper's mid input-resolution limit. RADSeg+ (`{"sam_refinement": true}`) and the paper's ablations are available as options of the same predictor; they are not the reference.
+It is scored on the 2500 hidden images of COCO-Stuff 164k val2017. The evaluators present every image at the paper's mid input-resolution limit. RADSeg+ (`{"sam_refinement": true}`) and the paper's ablations are available as options of the same predictor; they are not the reference. The paper's Table 4 "Base" (`{"disable_scra": true, "disable_scga": true}`) is registered by `scripts/baseline.sh` as the `radio_dense_base` baseline, next to the constant map.

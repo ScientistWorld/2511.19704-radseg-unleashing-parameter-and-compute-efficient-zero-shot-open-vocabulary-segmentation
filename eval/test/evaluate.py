@@ -1,8 +1,20 @@
 """Independent test scorer: fixed inputs, raw predictions and audited work.
 See briefing/evaluation.md for the generic predictor interface.
+
+Everything this scorer relies on (its worker program, the hidden store, the
+class table) is read once at startup.  Predictors run afterwards, in a worker
+copy inside a fresh per-method directory, so files a predictor writes cannot
+change how later methods are run or scored.
 """
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# Nothing is ever imported from the evaluator directory after startup.
+sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != HERE]
 
 import argparse
 import hashlib
@@ -15,17 +27,15 @@ import shutil
 import signal
 import struct
 import subprocess
-import sys
 import tempfile
 import time
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-HERE = Path(__file__).resolve().parent
 STORE = HERE / "heldout.dat"
+WORKER = HERE / "worker.py"
 CLASSES_FILE = HERE / "classes.txt"
 IMAGE_DIR = ROOT / "data" / "downloads" / "coco" / "val2017"
 # Scratch space for the per-method image copies (~0.4 GB each, deleted after
@@ -64,8 +74,8 @@ def _keystream(n: int) -> bytes:
     )[:n]
 
 
-def load_store() -> tuple[list[dict], bytes]:
-    raw = STORE.read_bytes()
+def load_store(raw: bytes) -> tuple[list[dict], bytes]:
+    """Decode the hidden store from bytes read once at startup."""
     if raw[: len(MAGIC)] != MAGIC:
         raise ValueError("bad hidden-store header")
     enc = np.frombuffer(raw[len(MAGIC):], dtype=np.uint8)
@@ -138,11 +148,13 @@ def parse_spec(method_dir: Path) -> tuple[dict | None, str | None]:
         return None, f"invalid registration: {exc}"
 
 
-def run_predictor(spec: dict, images: Path, classes: Path, out: Path,
+def run_predictor(spec: dict, worker_source: bytes, images: Path, classes: Path, out: Path,
                   log_path: Path) -> tuple[bool, str | None]:
     spec_path = out.parent / "worker_spec.json"
     spec_path.write_text(json.dumps(spec))
-    full = [sys.executable, str(HERE / "worker.py"), "--spec", str(spec_path),
+    worker = out.parent / "worker.py"           # startup snapshot, fresh per method
+    worker.write_bytes(worker_source)
+    full = [sys.executable, str(worker), "--root", str(ROOT), "--spec", str(spec_path),
             "--images", str(images), "--classes", str(classes), "--output", str(out)]
     with log_path.open("wb") as log:
         try:
@@ -169,6 +181,8 @@ def resources(pred_dir: Path, n_images: int) -> dict:
     for event, count in raw["operations"]:
         if type(count) is not int or count < 0:
             raise ValueError("invalid operation count")
+        if event[0] == "unauditable":
+            raise ValueError(f"inference operation {event[1:]} could not be audited")
         kind, a, b, *tail = event
         product(a); product(b)
         if kind == "mm":
@@ -285,7 +299,10 @@ def main() -> int:
         return 0
 
     try:
-        index, payload = load_store()
+        # Startup snapshots: later reads never touch eval/test on disk.
+        store_raw = STORE.read_bytes()
+        worker_source = WORKER.read_bytes()
+        index, payload = load_store(store_raw)
         del payload  # labels are decoded again only after each predictor returns
         problems = check_images(index)
     except Exception as exc:  # noqa: BLE001
@@ -311,19 +328,22 @@ def main() -> int:
                 images = work / "images"
                 images.mkdir()
                 for e in index:
-                    shutil.copyfile(IMAGE_DIR / f"{e['coco_id']:012d}.jpg", images / f"{e['key']}.jpg")
+                    jpg = (IMAGE_DIR / f"{e['coco_id']:012d}.jpg").read_bytes()
+                    if hashlib.sha256(jpg).hexdigest() != e["jpg_sha256"]:
+                        raise ValueError(f"evaluation photograph {e['coco_id']} changed during evaluation")
+                    (images / f"{e['key']}.jpg").write_bytes(jpg)
                 classes_file = work / "classes.txt"
                 classes_file.write_text("\n".join(classes) + "\n")
                 pred_dir = work / "predictions"
                 pred_dir.mkdir()
                 log_path = work / "predict.log"
                 print(f"[test] {name}: running {spec['entrypoint']}", flush=True)
-                ok, err = run_predictor(spec, images, classes_file, pred_dir, log_path)
+                ok, err = run_predictor(spec, worker_source, images, classes_file, pred_dir, log_path)
                 if not ok:
                     print(f"[test] {name}: predictor log tail:\n{_tail(log_path)}", flush=True)
                 else:
                     stats_path = Path(stats_dir) / f"{name}.npz" if stats_dir else None
-                    scored_index, payload = load_store()
+                    scored_index, payload = load_store(store_raw)
                     if scored_index != index:
                         raise ValueError("hidden store changed during evaluation")
                     miou, err = score(pred_dir, index, payload, stats_path)
