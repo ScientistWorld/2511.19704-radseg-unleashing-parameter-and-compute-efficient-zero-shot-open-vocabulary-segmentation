@@ -1,0 +1,1 @@
+{"entrypoint": "method.predict_radseg:Predictor", "options": {"sam_refinement": true, "coarse_thresh": 0.05}}

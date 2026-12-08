@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "slice": "train",
+    "n_images": 2500,
+    "num_classes": 171,
+    "failed_run_scores": {
+      "miou": 0.0,
+      "active_params_M": 125.0,
+      "gflops": 2000.0
+    },
+    "output_root": "voutputs"
+  },
+  "experiments": {
+    "coco_stuff_ovss": {
+      "_slice": "train",
+      "_split": "2500 visible COCO-Stuff val2017 images (eval/train/visible_ids.txt)",
+      "_status": {
+        "radseg_plus": {
+          "ok": true
+        },
+        "vprobe_scga_only": {
+          "ok": true
+        }
+      },
+      "results": {
+        "radseg_plus": {
+          "miou": 32.21962019959227,
+          "active_params_M": 118.5348,
+          "gflops": 1777.4402832771073
+        },
+        "vprobe_scga_only": {
+          "miou": 28.315757583259327,
+          "active_params_M": 105.805808,
+          "gflops": 808.3143627522048
+        }
+      }
+    }
+  }
+}

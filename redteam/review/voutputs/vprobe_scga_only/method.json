@@ -1,0 +1,1 @@
+{"entrypoint": "method.predict_radseg:Predictor", "options": {"disable_scra": true}}

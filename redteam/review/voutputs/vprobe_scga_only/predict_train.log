@@ -1,0 +1,10 @@
+worker: 0/2500
+worker: 250/2500
+worker: 500/2500
+worker: 750/2500
+worker: 1000/2500
+worker: 1250/2500
+worker: 1500/2500
+worker: 1750/2500
+worker: 2000/2500
+worker: 2250/2500

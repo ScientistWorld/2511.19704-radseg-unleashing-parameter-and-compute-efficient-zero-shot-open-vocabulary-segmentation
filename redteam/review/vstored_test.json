@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "slice": "test",
+    "n_images": 2500,
+    "num_classes": 171,
+    "failed_run_scores": {
+      "miou": 0.0,
+      "active_params_M": 125.0,
+      "gflops": 2000.0
+    },
+    "output_root": "outputs"
+  },
+  "experiments": {
+    "coco_stuff_ovss": {
+      "_slice": "test",
+      "_split": "2500 hidden COCO-Stuff val2017 images; methods are run here on anonymised copies",
+      "_status": {
+        "constant_person": {
+          "ok": true
+        },
+        "radio_dense_base": {
+          "ok": true
+        },
+        "radseg": {
+          "ok": true
+        }
+      },
+      "results": {
+        "constant_person": {
+          "miou": 0.05070982693903594,
+          "active_params_M": 0.0,
+          "gflops": 0.0
+        },
+        "radio_dense_base": {
+          "miou": 27.70003815207318,
+          "active_params_M": 105.805808,
+          "gflops": 786.6298619322368
+        },
+        "radseg": {
+          "miou": 30.93227798667527,
+          "active_params_M": 105.805808,
+          "gflops": 807.1886135803903
+        }
+      }
+    }
+  }
+}
